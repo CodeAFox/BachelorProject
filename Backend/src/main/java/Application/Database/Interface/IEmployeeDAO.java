@@ -11,4 +11,10 @@ public interface IEmployeeDAO
    * @throws NullSavedToDatabaseException thrown if a null entity is attempted to be saved
    */
   void addEmployee(Employee employee) throws NullSavedToDatabaseException;
+  /**
+   * Interface method for getting an {@link Employee} from the database
+   * @param id The ID of the {@link Employee} to be retrieved
+   * @return The {@link Employee} retrieved from the database
+   */
+  Employee getEmployee(int id);
 }

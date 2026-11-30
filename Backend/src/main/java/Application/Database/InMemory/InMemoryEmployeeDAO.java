@@ -24,4 +24,14 @@ public class InMemoryEmployeeDAO implements IEmployeeDAO
     }
     employees.add(employee);
   }
+
+  /**
+   * In memory implementation of retrieving an employee
+   * @param id The ID of the {@link Employee} to be retrieved from the {@link ArrayList}
+   * @return The {@link Employee} retrieved from the {@link ArrayList}
+   */
+  public Employee getEmployee(int id)
+  {
+    return employees.get(id);
+  }
 }

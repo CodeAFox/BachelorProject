@@ -6,6 +6,7 @@ import Application.Exception.NullSavedToDatabaseException;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.util.Assert;
 
 import java.util.ArrayList;
 
@@ -157,9 +158,26 @@ public class DatabaseManagerTest
   }
 
   @Test
-  public void addingProjectDoesNotThrowError()
+  public void addingEmployeeDoesNotThrowError()
   {
     Assertions.assertDoesNotThrow(()->
         dbs.getEmployeeDAO().addEmployee(testEmployee));
+  }
+
+  @Test
+  public void addedEmployeeCanBeRetrieved()
+  {
+    // Arrange
+    dbs.getEmployeeDAO().addEmployee(testEmployee);
+
+    //Assert
+    Assertions.assertEquals(new Employee(testEmployee), dbs.getEmployeeDAO().getEmployee(0));
+  }
+
+  @Test
+  public void gettingNonexistentEmployeeThrowsError()
+  {
+    Assertions.assertThrows(IndexOutOfBoundsException.class, ()->
+        dbs.getEmployeeDAO().getEmployee(-1));
   }
 }
