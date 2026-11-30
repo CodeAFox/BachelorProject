@@ -1,12 +1,19 @@
 import { signOut } from './api.js';
 import { button, message, node, shell } from './ui.js';
-import { renderProjects } from './projects.js';
+import { renderAddProject, renderProjects } from './projects.js';
 
 export function renderDashboard(user, onSignedOut, focus = false) {
   const manager = user.role === 'manager';
   const { sidebar, main } = shell('Dashboard', manager ? 'Manager account' : 'Employee account', focus);
   const openProjects = () => {
   renderProjects(user, () => renderDashboard(user, onSignedOut, true));
+  };
+  const openAddProject = () => {
+  renderAddProject(
+    user,
+    updatedUser => renderDashboard(updatedUser, onSignedOut, true),
+    () => renderDashboard(user, onSignedOut, true)
+  );
 };
   const nav = node('nav');
   nav.setAttribute('aria-label', 'Workspace');
@@ -32,7 +39,7 @@ export function renderDashboard(user, onSignedOut, focus = false) {
   main.append(cards);
   const availability = 'Available: ' + (user.available?.join(', ') || 'None') + '\nUnavailable: ' + (user.unavailable?.join(', ') || 'None');
   const actions = node('div', undefined, 'actions');
-  if (manager) actions.append(button('+ Add project', coming('Add project')), button('+ Add employee', coming('Add employee')), button('View availability', () => message('Today’s availability', availability)));
+  if (manager) actions.append(button('+ Add project', openAddProject), button('+ Add employee', coming('Add employee')), button('View availability', () => message('Today’s availability', availability)));
   else actions.append(button('My projects', openProjects), button('My Profile', () => panelTitle.focus()));
   main.append(actions);
 

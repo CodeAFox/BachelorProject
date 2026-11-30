@@ -84,3 +84,66 @@ export function renderProjects(user, onBack) {
   search.addEventListener("input", showProjects);
   showProjects();
 }
+export function renderAddProject(user, onSave, onCancel) {
+  const { sidebar, main } = shell('Add project', 'Manager account', true);
+
+  const nav = node('nav');
+  nav.setAttribute('aria-label', 'Workspace');
+  nav.append(button('Back to Dashboard', onCancel));
+  sidebar.append(nav);
+
+  const form = node('form');
+
+  const nameInput = node('input');
+  nameInput.id = 'project-name';
+  nameInput.type = 'text';
+  nameInput.required = true;
+
+  const nameLabel = node('label', 'Project name');
+  nameLabel.htmlFor = nameInput.id;
+
+  const descriptionInput = node('textarea');
+  descriptionInput.id = 'project-description';
+  descriptionInput.rows = 4;
+
+  const descriptionLabel = node('label', 'Description (optional)');
+  descriptionLabel.htmlFor = descriptionInput.id;
+
+  const error = node('p', '', 'error');
+  error.setAttribute('role', 'alert');
+  error.hidden = true;
+
+  const save = button('Save project');
+  save.type = 'submit';
+
+  const actions = node('div', undefined, 'actions');
+  actions.append(save, button('Cancel', onCancel));
+
+  form.append(nameLabel, nameInput, descriptionLabel, descriptionInput, error, actions);
+  main.append(form);
+
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+
+    const name = nameInput.value.trim();
+
+    if (!name) {
+      error.textContent = 'Enter a project name.';
+      error.hidden = false;
+      nameInput.focus();
+      return;
+    }
+
+    onSave({
+      ...user,
+      projects: [
+        ...user.projects,
+        {
+          name,
+          description: descriptionInput.value.trim(),
+          assignedEmployees: 'Unassigned'
+        }
+      ]
+    });
+  });
+}
