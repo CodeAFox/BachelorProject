@@ -3,8 +3,8 @@ package Application.Manager;
 import Application.Database.DatabaseManager;
 import Application.Entities.Base.Project;
 import Application.Exception.NullSavedToDatabaseException;
+import Application.Manager.Interface.IProjectManager;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
