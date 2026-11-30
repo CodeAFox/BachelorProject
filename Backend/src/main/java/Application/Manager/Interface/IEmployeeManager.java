@@ -5,5 +5,10 @@ import Application.Exception.NullSavedToDatabaseException;
 
 public interface IEmployeeManager
 {
+  /**
+   * Interface method for adding an {@link Employee}
+   * @param employee The {@link Employee} to be added
+   * @throws NullSavedToDatabaseException thrown if a null entity is attempted to be saved
+   */
   void addEmployee(Employee employee) throws NullSavedToDatabaseException;
 }
