@@ -16,6 +16,10 @@ public class EmployeeController
     manager = new Manager();
   }
 
+  /**
+   * REST API endpoint for adding an {@link Employee} to the database
+   * @param employee The {@link Employee} to be added
+   */
   @PostMapping("/employees")
   public void addEmployee(Employee employee)
   {
