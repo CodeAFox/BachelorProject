@@ -23,4 +23,15 @@ public class EmployeeControllerTest
     Assertions.assertDoesNotThrow(()->
         employeeController.addEmployee(testEmployee));
   }
+
+  @Test
+  public void managerGetEmployeeCanBeCalled()
+  {
+    // Arrange
+    employeeController.addEmployee(testEmployee);
+
+    // Assert
+    Assertions.assertDoesNotThrow(()->
+        employeeController.getEmployee(0));
+  }
 }
