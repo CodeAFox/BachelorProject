@@ -11,7 +11,7 @@ public class Employee
 {
   private String name;
   private String position;
-  private int salary;
+  private float salary;
 
   public Employee(Employee copy)
   {
