@@ -1,5 +1,6 @@
 package Application.Database;
 
+import Application.Entities.Base.Employee;
 import Application.Entities.Base.Project;
 import Application.Exception.NullSavedToDatabaseException;
 import org.junit.jupiter.api.Assertions;
@@ -12,11 +13,14 @@ public class DatabaseManagerTest
 {
   private DatabaseManager dbs;
   private Project testProject;
+  private Employee testEmployee;
   @BeforeEach
   public void setUp()
   {
     dbs = new DatabaseManager();
+
     testProject = new Project("Test", "This is a test project");
+    testEmployee = new Employee("Jane Doe", "test position", 30);
   }
 
   // Tests for Project
@@ -137,5 +141,25 @@ public class DatabaseManagerTest
     // Assert
     Assertions.assertNotEquals(testProject, dbs.getProjectDAO().getProject(0));
     Assertions.assertEquals(new Project("test2", "under test"), dbs.getProjectDAO().getProject(0));
+  }
+
+  @Test
+  public void employeeDAOIsNotNull()
+  {
+    Assertions.assertNotNull(dbs.getEmployeeDAO());
+  }
+
+  @Test
+  public void addingNullEmployeeThrowsError()
+  {
+    Assertions.assertThrows(NullSavedToDatabaseException.class, ()->
+        dbs.getEmployeeDAO().addEmployee(null));
+  }
+
+  @Test
+  public void addingProjectDoesNotThrowError()
+  {
+    Assertions.assertDoesNotThrow(()->
+        dbs.getEmployeeDAO().addEmployee(testEmployee));
   }
 }
