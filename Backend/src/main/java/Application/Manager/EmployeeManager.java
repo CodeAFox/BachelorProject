@@ -25,4 +25,14 @@ public class EmployeeManager implements IEmployeeManager
   {
     dbs.getEmployeeDAO().addEmployee(employee);
   }
+
+  /**
+   * Implemented method for retrieving a {@link Employee}
+   * @param id The ID of the {@link Employee} to be retrieved
+   * @return The {@link Employee} retrieved
+   */
+  @Override public Employee getEmployee(int id)
+  {
+    return dbs.getEmployeeDAO().getEmployee(id);
+  }
 }
