@@ -1,5 +1,6 @@
 package Application.Manager;
 
+import Application.Entities.Base.Employee;
 import Application.Entities.Base.Project;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
@@ -11,11 +12,13 @@ public class ManagerTest
 {
   private Manager manager;
   private Project testProject;
+  private Employee testEmployee;
   @BeforeEach
   public void setUp()
   {
     manager = new Manager();
     testProject = new Project("Test", "This is a test project.");
+    testEmployee = new Employee("Jane Doe", "Test position", 30);
   }
 
   @Test
@@ -103,5 +106,12 @@ public class ManagerTest
     // Assert
     Assertions.assertDoesNotThrow(()->
         manager.getProjectManager().editProject(0, new Project("test", "under test")));
+  }
+
+  @Test
+  public void addEmployeeCanBeCalled()
+  {
+    Assertions.assertDoesNotThrow(()->
+        manager.getEmployeeManager().addEmployee(testEmployee));
   }
 }
