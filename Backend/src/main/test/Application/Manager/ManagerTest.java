@@ -125,4 +125,105 @@ public class ManagerTest
     Assertions.assertDoesNotThrow(()->
         manager.getEmployeeManager().getEmployee(0));
   }
+
+  @Test
+  public void canGetEmptyListForAllEmployeesWithNoFilters()
+  {
+    Assertions.assertEquals(0, manager.getEmployeeManager().getAllEmployees(Optional.empty(), Optional.empty()).size());
+  }
+
+  @Test
+  public void returnAllEmployeesIfNoFiltersApplied()
+  {
+    // Arrange
+    manager.getEmployeeManager().addEmployee(testEmployee);
+    manager.getEmployeeManager().addEmployee(new Employee("John Doe", "Manager", 50.5f));
+
+    // Assert
+    Assertions.assertEquals(2, manager.getEmployeeManager().getAllEmployees(Optional.empty(), Optional.empty()).size());
+  }
+
+  @Test
+  public void applyingNameFilterFiltersNamesOnly()
+  {
+    // Arrange
+    manager.getEmployeeManager().addEmployee(testEmployee);
+    manager.getEmployeeManager().addEmployee(new Employee("John Doe", "Manager", 50.5f));
+    manager.getEmployeeManager().addEmployee(new Employee("Test Testington", "Doe manager", 23));
+
+    // Assert
+    Assertions.assertEquals(1, manager.getEmployeeManager().getAllEmployees(Optional.of("John Doe"), Optional.empty()).size());
+  }
+
+  @Test
+  public void applyingPositionFilterFiltersPositionOnly()
+  {
+    // Arrange
+    manager.getEmployeeManager().addEmployee(testEmployee);
+    manager.getEmployeeManager().addEmployee(new Employee("John Doe", "Manager", 50.5f));
+    manager.getEmployeeManager().addEmployee(new Employee("Test Testington", "Doe Manager", 23));
+
+    // Assert
+    Assertions.assertEquals(1, manager.getEmployeeManager().getAllEmployees(Optional.empty(), Optional.of("Doe Manager")).size());
+  }
+
+  @Test
+  public void applyingPositionAndNameFilterFiltersBoth()
+  {
+    // Arrange
+    manager.getEmployeeManager().addEmployee(testEmployee);
+    manager.getEmployeeManager().addEmployee(new Employee("John Doe", "Manager", 50.5f));
+    manager.getEmployeeManager().addEmployee(new Employee("Test Testington", "Doe Manager", 23));
+
+    // Assert
+    Assertions.assertEquals(1, manager.getEmployeeManager().getAllEmployees(Optional.of("Doe"), Optional.of("Manager")).size());
+  }
+
+  @Test
+  public void nameFilterNotCaseSensitive()
+  {
+    // Arrange
+    manager.getEmployeeManager().addEmployee(testEmployee);
+    manager.getEmployeeManager().addEmployee(new Employee("John Doe", "Manager", 50.5f));
+    manager.getEmployeeManager().addEmployee(new Employee("Test Testington", "Doe Manager", 23));
+
+    // Assert
+    Assertions.assertEquals(1, manager.getEmployeeManager().getAllEmployees(Optional.of("testINgToN"), Optional.empty()).size());
+  }
+
+  @Test
+  public void positionFilterNotCaseSensitive()
+  {
+    // Arrange
+    manager.getEmployeeManager().addEmployee(testEmployee);
+    manager.getEmployeeManager().addEmployee(new Employee("John Doe", "Manager", 50.5f));
+    manager.getEmployeeManager().addEmployee(new Employee("Test Testington", "Doe Manager", 23));
+
+    // Assert
+    Assertions.assertEquals(1, manager.getEmployeeManager().getAllEmployees(Optional.empty(), Optional.of("PosITIoN")).size());
+  }
+
+  @Test
+  public void nameFilterReturnsAllThatContainFilter()
+  {
+    // Arrange
+    manager.getEmployeeManager().addEmployee(testEmployee);
+    manager.getEmployeeManager().addEmployee(new Employee("John Doe", "Manager", 50.5f));
+    manager.getEmployeeManager().addEmployee(new Employee("Test Testington", "Doe manager", 23));
+
+    // Assert
+    Assertions.assertEquals(2, manager.getEmployeeManager().getAllEmployees(Optional.of("Doe"), Optional.empty()).size());
+  }
+
+  @Test
+  public void positionFilterReturnsAllThatContainFilter()
+  {
+    // Arrange
+    manager.getEmployeeManager().addEmployee(testEmployee);
+    manager.getEmployeeManager().addEmployee(new Employee("John Doe", "Manager", 50.5f));
+    manager.getEmployeeManager().addEmployee(new Employee("Test Testington", "Doe Manager", 23));
+
+    // Assert
+    Assertions.assertEquals(2, manager.getEmployeeManager().getAllEmployees(Optional.empty(), Optional.of("Manager")).size());
+  }
 }

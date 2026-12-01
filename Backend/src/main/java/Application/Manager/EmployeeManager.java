@@ -4,6 +4,10 @@ import Application.Database.DatabaseManager;
 import Application.Entities.Base.Employee;
 import Application.Manager.Interface.IEmployeeManager;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
 public class EmployeeManager implements IEmployeeManager
 {
   private DatabaseManager dbs;
@@ -34,5 +38,27 @@ public class EmployeeManager implements IEmployeeManager
   @Override public Employee getEmployee(int id)
   {
     return dbs.getEmployeeDAO().getEmployee(id);
+  }
+
+  @Override public List<Employee> getAllEmployees(Optional<String> nameFilter, Optional<String> positionFilter)
+  {
+    return applyFilters(dbs.getEmployeeDAO().getAllEmployees(), nameFilter, positionFilter);
+  }
+
+  private List<Employee> applyFilters(List<Employee> allEmployees, Optional<String> nameFilter, Optional<String> positionFilter)
+  {
+    List<Employee> filteredEmployees = new ArrayList<>(allEmployees);
+    if(nameFilter.isPresent())
+    {
+      filteredEmployees = filteredEmployees.stream().filter(employee -> employee.getName().toLowerCase().contains(
+          nameFilter.get().toLowerCase())).toList();
+    }
+    if (positionFilter.isPresent())
+    {
+      filteredEmployees = filteredEmployees.stream().filter(employee -> employee.getPosition().toLowerCase().contains(
+          positionFilter.get().toLowerCase())).toList();
+    }
+
+    return filteredEmployees;
   }
 }
