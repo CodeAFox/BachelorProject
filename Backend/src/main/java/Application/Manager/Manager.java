@@ -3,6 +3,7 @@ package Application.Manager;
 import Application.Database.DatabaseManager;
 import Application.Manager.Interface.IEmployeeManager;
 import Application.Manager.Interface.IProjectManager;
+import lombok.AccessLevel;
 import lombok.Getter;
 
 /**
@@ -14,6 +15,7 @@ public class Manager
 {
   private final IProjectManager projectManager;
   private final IEmployeeManager employeeManager;
+  @Getter(AccessLevel.NONE)
   private final DatabaseManager dbs;
 
   /**
