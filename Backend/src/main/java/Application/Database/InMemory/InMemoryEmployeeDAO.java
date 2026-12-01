@@ -5,6 +5,7 @@ import Application.Entities.Base.Employee;
 import Application.Exception.NullSavedToDatabaseException;
 
 import java.util.ArrayList;
+import java.util.List;
 
 public class InMemoryEmployeeDAO implements IEmployeeDAO
 {
@@ -33,5 +34,14 @@ public class InMemoryEmployeeDAO implements IEmployeeDAO
   public Employee getEmployee(int id)
   {
     return employees.get(id);
+  }
+
+  /**
+   * The in memory implementation of retrieving all {@link Employee} entities
+   * @return The {@link List} of {@link Employee} entities
+   */
+  @Override public List<Employee> getAllEmployees()
+  {
+    return new ArrayList<>(employees);
   }
 }

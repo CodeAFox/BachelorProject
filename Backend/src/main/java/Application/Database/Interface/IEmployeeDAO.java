@@ -3,6 +3,8 @@ package Application.Database.Interface;
 import Application.Entities.Base.Employee;
 import Application.Exception.NullSavedToDatabaseException;
 
+import java.util.List;
+
 public interface IEmployeeDAO
 {
   /**
@@ -17,4 +19,9 @@ public interface IEmployeeDAO
    * @return The {@link Employee} retrieved from the database
    */
   Employee getEmployee(int id);
+  /**
+   * Interface method for getting a {@link List<Employee>} of all employees
+   * @return The {@link List} of {@link Employee} entities
+   */
+  List<Employee> getAllEmployees();
 }

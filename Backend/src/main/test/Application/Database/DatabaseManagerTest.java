@@ -180,4 +180,22 @@ public class DatabaseManagerTest
     Assertions.assertThrows(IndexOutOfBoundsException.class, ()->
         dbs.getEmployeeDAO().getEmployee(-1));
   }
+
+  @Test
+  public void gettinAllEmployeesReturnsEmptyListIfNoneSaved()
+  {
+    Assertions.assertEquals(0, dbs.getEmployeeDAO().getAllEmployees().size());
+  }
+
+  @Test
+  public void gettingAllEmployeesReturnsAllEmployees()
+  {
+    // Arrange
+    dbs.getEmployeeDAO().addEmployee(testEmployee);
+    dbs.getEmployeeDAO().addEmployee(new Employee("John Doe", "Manager", 50.5f));
+    dbs.getEmployeeDAO().addEmployee(new Employee("Test Testington", "Receptionist", 25));
+
+    //Assert
+    Assertions.assertEquals(3, dbs.getEmployeeDAO().getAllEmployees().size());
+  }
 }
