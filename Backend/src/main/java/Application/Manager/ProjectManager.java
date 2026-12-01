@@ -5,6 +5,7 @@ import Application.Entities.Base.Project;
 import Application.Exception.NullSavedToDatabaseException;
 import Application.Manager.Interface.IProjectManager;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -83,7 +84,7 @@ public class ProjectManager implements IProjectManager
    */
   private List<Project> applyFilters(List<Project> projects, Optional<String> projectNameFilter)
   {
-    List<Project> filteredProjects = projects;
+    List<Project> filteredProjects = new ArrayList<>(projects);
     
     if(projectNameFilter.isPresent())
     {
