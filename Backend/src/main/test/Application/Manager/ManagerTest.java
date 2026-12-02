@@ -237,4 +237,15 @@ public class ManagerTest
     Assertions.assertDoesNotThrow(()->
         manager.getEmployeeManager().deleteEmployee(0));
   }
+
+  @Test
+  public void editEmployeeCanBeCalled()
+  {
+    // Arrange
+    manager.getEmployeeManager().addEmployee(new Employee("test", "temp", 20));
+
+    // Assert
+    Assertions.assertDoesNotThrow(()->
+        manager.getEmployeeManager().editEmployee(0, testEmployee));
+  }
 }

@@ -54,6 +54,17 @@ public class EmployeeManager implements IEmployeeManager
     dbs.getEmployeeDAO().deleteEmployee(id);
   }
 
+  /**
+   * The implementation for editing an {@link Employee}
+   * @param id The ID of the {@link Employee} to be edited
+   * @param employee The entity containing the edited information
+   * @return The edited {@link Employee}
+   */
+  @Override public Employee editEmployee(int id, Employee employee)
+  {
+    return dbs.getEmployeeDAO().editEmployee(id, employee);
+  }
+
   private List<Employee> applyFilters(List<Employee> allEmployees, Optional<String> nameFilter, Optional<String> positionFilter)
   {
     List<Employee> filteredEmployees = new ArrayList<>(allEmployees);

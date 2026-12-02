@@ -235,7 +235,7 @@ public class DatabaseManagerTest
 
     // Act
     dbs.getEmployeeDAO().editEmployee(0, testEmployee);
-    
+
     // Assert
     Assertions.assertEquals(testEmployee.getName(), dbs.getEmployeeDAO().getEmployee(0).getName());
     Assertions.assertEquals(testEmployee.getPosition(), dbs.getEmployeeDAO().getEmployee(0).getPosition());
