@@ -44,4 +44,13 @@ public class InMemoryEmployeeDAO implements IEmployeeDAO
   {
     return new ArrayList<>(employees);
   }
+
+  /**
+   * The in memory implementation of deleting an {@link Employee}
+   * @param id The ID of the {@link Employee} to be deleted
+   */
+  @Override public void deleteEmployee(int id)
+  {
+    employees.remove(id);
+  }
 }

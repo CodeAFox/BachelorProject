@@ -24,4 +24,9 @@ public interface IEmployeeDAO
    * @return The {@link List} of {@link Employee} entities
    */
   List<Employee> getAllEmployees();
+  /**
+   * Interface method for deleting a {@link Employee}
+   * @param id The ID of the {@link Employee} to be deleted
+   */
+  void deleteEmployee(int id);
 }

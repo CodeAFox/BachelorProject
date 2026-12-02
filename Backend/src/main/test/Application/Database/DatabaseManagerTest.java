@@ -198,4 +198,25 @@ public class DatabaseManagerTest
     //Assert
     Assertions.assertEquals(3, dbs.getEmployeeDAO().getAllEmployees().size());
   }
+
+  @Test
+  public void cannotDeleteNonexistentEmployee()
+  {
+    Assertions.assertThrows(IndexOutOfBoundsException.class, ()->
+        dbs.getEmployeeDAO().deleteEmployee(-1));
+  }
+
+  @Test
+  public void canDeleteAddedEmployee()
+  {
+    // Arrange
+    dbs.getEmployeeDAO().addEmployee(testEmployee);
+    Assertions.assertEquals(1, dbs.getEmployeeDAO().getAllEmployees().size());
+
+    // Act
+    dbs.getEmployeeDAO().deleteEmployee(0);
+
+    // Assert
+    Assertions.assertEquals(0, dbs.getEmployeeDAO().getAllEmployees().size());
+  }
 }
