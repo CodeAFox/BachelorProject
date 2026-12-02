@@ -23,7 +23,7 @@ public class EmployeeController
    * @param employee The {@link Employee} to be added
    */
   @PostMapping("/employees")
-  public void addEmployee(Employee employee)
+  public void addEmployee(@RequestBody Employee employee)
   {
     manager.getEmployeeManager().addEmployee(employee);
   }
@@ -62,5 +62,11 @@ public class EmployeeController
   public void deleteEmployee(@PathVariable int id)
   {
     manager.getEmployeeManager().deleteEmployee(id);
+  }
+
+  @PutMapping("employees/{id}")
+  public Employee editEmployee(@PathVariable int id, @RequestBody Employee employee)
+  {
+    return manager.getEmployeeManager().editEmployee(id, employee);
   }
 }
