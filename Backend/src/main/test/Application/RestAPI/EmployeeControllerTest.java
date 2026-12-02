@@ -5,6 +5,8 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.util.Optional;
+
 public class EmployeeControllerTest
 {
   private EmployeeController employeeController;
@@ -33,5 +35,33 @@ public class EmployeeControllerTest
     // Assert
     Assertions.assertDoesNotThrow(()->
         employeeController.getEmployee(0));
+  }
+
+  @Test
+  public void getAllEmployeesCanBeCalledWithNoFilters()
+  {
+    Assertions.assertDoesNotThrow(()->
+        employeeController.getAllEmployees(null, null));
+  }
+
+  @Test
+  public void getAllEmployeesCanBeCalledWithOnlyNameFilter()
+  {
+    Assertions.assertDoesNotThrow(()->
+        employeeController.getAllEmployees("Test", null));
+  }
+
+  @Test
+  public void getAllEmployeesCanBeCalledWithOnlyPositionFilter()
+  {
+    Assertions.assertDoesNotThrow(()->
+        employeeController.getAllEmployees(null, "manager"));
+  }
+
+  @Test
+  public void getAllEmployeesCanBeCalledWithAllFilters()
+  {
+    Assertions.assertDoesNotThrow(()->
+        employeeController.getAllEmployees("doe", "manager"));
   }
 }

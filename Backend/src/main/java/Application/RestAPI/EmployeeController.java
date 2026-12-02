@@ -8,6 +8,9 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.List;
+import java.util.Optional;
+
 @RestController
 public class EmployeeController
 {
@@ -37,5 +40,20 @@ public class EmployeeController
   public Employee getEmployee(@PathVariable int id)
   {
     return manager.getEmployeeManager().getEmployee(id);
+  }
+
+  /**
+   * REST API endpoint for getting all {@link Employee} entities
+   * @param nameFilter Filter applied for names
+   * @param positionFilter Filter applied for position
+   * @return The {@link List} of {@link Employee} entities with filters applied
+   */
+  @GetMapping
+  public List<Employee> getAllEmployees(
+      @PathVariable(required = false) String nameFilter,
+      @PathVariable(required = false) String positionFilter
+  )
+  {
+    return manager.getEmployeeManager().getAllEmployees(Optional.ofNullable(nameFilter), Optional.ofNullable(positionFilter));
   }
 }
