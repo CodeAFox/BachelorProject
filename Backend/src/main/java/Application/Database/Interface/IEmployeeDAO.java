@@ -29,4 +29,11 @@ public interface IEmployeeDAO
    * @param id The ID of the {@link Employee} to be deleted
    */
   void deleteEmployee(int id);
+  /**
+   * Interface method for editing an {@link Employee}
+   * @param id The ID of the {@link Employee} to be edited
+   * @param employee The entity containing the edited information
+   * @return The edited {@link Employee}
+   */
+  Employee editEmployee(int id, Employee employee);
 }

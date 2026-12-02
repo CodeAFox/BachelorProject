@@ -53,4 +53,15 @@ public class InMemoryEmployeeDAO implements IEmployeeDAO
   {
     employees.remove(id);
   }
+
+  /**
+   * The in memory implementation for editing an {@link Employee}
+   * @param id The ID of the {@link Employee} to be edited
+   * @param employee The entity containing the edited information
+   * @return The edited {@link Employee}
+   */
+  @Override public Employee editEmployee(int id, Employee employee)
+  {
+    return employees.set(id, employee);
+  }
 }

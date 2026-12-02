@@ -219,4 +219,26 @@ public class DatabaseManagerTest
     // Assert
     Assertions.assertEquals(0, dbs.getEmployeeDAO().getAllEmployees().size());
   }
+
+  @Test
+  public void cannotEditNonexistentEmployee()
+  {
+    Assertions.assertThrows(IndexOutOfBoundsException.class, ()->
+        dbs.getEmployeeDAO().editEmployee(-1, testEmployee));
+  }
+
+  @Test
+  public void editingEmployeeEditsIt()
+  {
+    // Arrange
+    dbs.getEmployeeDAO().addEmployee(new Employee("test", "temp position", 4.5f));
+
+    // Act
+    dbs.getEmployeeDAO().editEmployee(0, testEmployee);
+    
+    // Assert
+    Assertions.assertEquals(testEmployee.getName(), dbs.getEmployeeDAO().getEmployee(0).getName());
+    Assertions.assertEquals(testEmployee.getPosition(), dbs.getEmployeeDAO().getEmployee(0).getPosition());
+    Assertions.assertEquals(testEmployee.getSalary(), dbs.getEmployeeDAO().getEmployee(0).getSalary());
+  }
 }
