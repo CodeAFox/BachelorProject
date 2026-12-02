@@ -3,10 +3,7 @@ package Application.RestAPI;
 import Application.Entities.Base.Employee;
 import Application.Manager.EmployeeManager;
 import Application.Manager.Manager;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Optional;
@@ -36,7 +33,7 @@ public class EmployeeController
    * @param id The ID of the {@link Employee} to be retrieved
    * @return The retrieved {@link Employee}
    */
-  @GetMapping("/employee/{id}")
+  @GetMapping("/employees/{id}")
   public Employee getEmployee(@PathVariable int id)
   {
     return manager.getEmployeeManager().getEmployee(id);
@@ -48,12 +45,22 @@ public class EmployeeController
    * @param positionFilter Filter applied for position
    * @return The {@link List} of {@link Employee} entities with filters applied
    */
-  @GetMapping
+  @GetMapping("/employees")
   public List<Employee> getAllEmployees(
       @PathVariable(required = false) String nameFilter,
       @PathVariable(required = false) String positionFilter
   )
   {
     return manager.getEmployeeManager().getAllEmployees(Optional.ofNullable(nameFilter), Optional.ofNullable(positionFilter));
+  }
+
+  /**
+   * REST API implementation for deleting an {@link Employee}
+   * @param id The ID of the {@link Employee} to be deleted
+   */
+  @DeleteMapping("/employees/{id}")
+  public void deleteEmployee(@PathVariable int id)
+  {
+    manager.getEmployeeManager().deleteEmployee(id);
   }
 }
