@@ -45,6 +45,15 @@ public class EmployeeManager implements IEmployeeManager
     return applyFilters(dbs.getEmployeeDAO().getAllEmployees(), nameFilter, positionFilter);
   }
 
+  /**
+   * The implementation for deleting an {@link Employee}
+   * @param id The ID of the {@link Employee} to be deleted
+   */
+  @Override public void deleteEmployee(int id)
+  {
+    dbs.getEmployeeDAO().deleteEmployee(id);
+  }
+
   private List<Employee> applyFilters(List<Employee> allEmployees, Optional<String> nameFilter, Optional<String> positionFilter)
   {
     List<Employee> filteredEmployees = new ArrayList<>(allEmployees);

@@ -27,4 +27,9 @@ public interface IEmployeeManager
    * @return The {@link List} of {@link Employee} entities retrieved and filtered
    */
   List<Employee> getAllEmployees(Optional<String> nameFilter, Optional<String> positionFilter);
+  /**
+   * Interface method for deleting an {@link Employee}
+   * @param id The ID of the {@link Employee} to be deleted
+   */
+  void deleteEmployee(int id);
 }

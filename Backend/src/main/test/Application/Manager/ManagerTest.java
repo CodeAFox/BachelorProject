@@ -226,4 +226,15 @@ public class ManagerTest
     // Assert
     Assertions.assertEquals(2, manager.getEmployeeManager().getAllEmployees(Optional.empty(), Optional.of("Manager")).size());
   }
+
+  @Test
+  public void deleteEmployeeCanBeCalled()
+  {
+    // Arrange
+    manager.getEmployeeManager().addEmployee(testEmployee);
+
+    // Assert
+    Assertions.assertDoesNotThrow(()->
+        manager.getEmployeeManager().deleteEmployee(0));
+  }
 }
