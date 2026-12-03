@@ -1,13 +1,17 @@
 import { signOut } from './api.js';
 import { button, message, node, shell } from './ui.js';
-import { renderAddProject, renderProjects } from './projects.js';
+import { renderAddProject, renderCapacity, renderProjects } from './projects.js';
 
 export function renderDashboard(user, onSignedOut, focus = false) {
   const manager = user.role === 'manager';
   const { sidebar, main } = shell('Dashboard', manager ? 'Manager account' : 'Employee account', focus);
   const openProjects = () => {
-  renderProjects(user, () => renderDashboard(user, onSignedOut, true));
-  };
+  renderProjects(
+    user,
+    () => renderDashboard(user, onSignedOut, true),
+    (updatedUser) => renderDashboard(updatedUser, onSignedOut, true),
+  );
+};
   const openAddProject = () => {
   renderAddProject(
     user,
@@ -29,7 +33,7 @@ export function renderDashboard(user, onSignedOut, focus = false) {
   main.append(node('p', 'Welcome, ' + user.name.split(' ')[0]));
   const cards = node('div', undefined, 'cards');
   const metrics = manager
-    ? [['Projects', user.projects.length], ['Employees', user.employeeCount], ['Available today', user.available.length]]
+    ? [['Projects', user.projects.length], ['Employees', user.employeeCount]]
     : [['Assigned projects', user.projects.length], ['Position', user.position], ['Profile', user.profileStatus]];
   for (const [name, value] of metrics) {
     const card = node('div', undefined, 'card');
@@ -37,9 +41,14 @@ export function renderDashboard(user, onSignedOut, focus = false) {
     cards.append(card);
   }
   main.append(cards);
-  const availability = 'Available: ' + (user.available?.join(', ') || 'None') + '\nUnavailable: ' + (user.unavailable?.join(', ') || 'None');
   const actions = node('div', undefined, 'actions');
-  if (manager) actions.append(button('+ Add project', openAddProject), button('+ Add employee', coming('Add employee')), button('View availability', () => message('Today’s availability', availability)));
+ if (manager) actions.append(
+  button('+ Add project', openAddProject),
+  button('+ Add employee', coming('Add employee')),
+  button('View availability', () => {
+    renderCapacity(user, () => renderDashboard(user, onSignedOut, true));
+  }),
+);
   else actions.append(button('My projects', openProjects), button('My Profile', () => panelTitle.focus()));
   main.append(actions);
 
@@ -71,15 +80,23 @@ export function renderDashboard(user, onSignedOut, focus = false) {
   }
   main.append(section);
 
-  const panel = node('section', undefined, 'panel');
-  const panelTitle = node('h2', manager ? 'Today’s availability' : 'My profile');
+   const panelTitle = node('h2', 'My profile');
   panelTitle.tabIndex = -1;
-  panel.append(panelTitle);
-  if (manager) for (const line of availability.split('\n')) panel.append(node('p', line));
-  else {
+
+  if (!manager) {
+    const panel = node('section', undefined, 'panel');
     const profileActions = node('div', undefined, 'actions');
-    profileActions.append(button('Edit my profile', coming('Edit my profile')));
-    panel.append(node('p', user.name + ' • ' + user.position), node('p', user.email), profileActions);
+
+    profileActions.append(
+      button('Edit my profile', coming('Edit my profile')),
+    );
+
+    panel.append(
+      panelTitle,
+      node('p', user.name + ' • ' + user.position),
+      node('p', user.email),
+      profileActions,
+    );
+    main.append(panel);
   }
-  main.append(panel);
 }

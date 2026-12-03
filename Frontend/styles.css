@@ -52,3 +52,58 @@ dialog::backdrop { background: #0006; }
   .cards { grid-template-columns: 1fr; gap: 8px; }
   .card { padding: 12px; }
 }
+.availability-page .availability-caption {
+  font-size: 13px;
+}
+
+.availability-page select {
+  font: inherit;
+  font-weight: 400;
+  color: inherit;
+  background: var(--surface);
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+
+.availability-controls {
+  align-items: end;
+}
+
+.availability-controls label,
+.availability-date {
+  min-width: 154px;
+}
+
+.availability-date {
+  position: relative;
+}
+
+.availability-date input:not(.availability-date-visible) {
+  position: absolute;
+  inset: auto auto 0 0;
+  width: 1px;
+  min-height: 0;
+  padding: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.availability-table {
+  margin-top: 0;
+  border-radius: 4px;
+}
+
+.availability-table th,
+.availability-table td {
+  height: 56px;
+}
+
+.availability-table tbody th {
+  background: var(--surface);
+  font-weight: 400;
+}
+table[aria-label="Projects"] td button+button {
+  margin-inline-start: 16px;
+}
