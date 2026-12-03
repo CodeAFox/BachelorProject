@@ -140,25 +140,71 @@ export function renderAddProject(user, onSave, onCancel, projectIndex) {
   error.setAttribute('role', 'alert');
   error.hidden = true;
 
- const savedAssignments = existingProject?.assignedEmployees ?? '';
+  const savedAssignments = existingProject?.assignedEmployees ?? '';
 let assignedEmployees = savedAssignments === 'Unassigned'
   ? []
-  : savedAssignments.split(',').map((name) => name.trim()).filter(Boolean);
+  : savedAssignments.split(',')
+      .map((name) => name.trim())
+      .filter(Boolean)
+      .map(employeeFullName);
 
-const assignedLabel = node('h2', 'Assigned employees');
-const assignedSummary = node(
-  'p',
-  assignedEmployees.join(', ') || 'No employees selected',
+const draftPercentages = new Map(
+  (existingProject?.allocations ?? []).map(
+    ({ employee, percent }) => [employee, String(percent)],
+  ),
 );
+
+const allocationFields = new Map();
+const assignedLabel = node('h2', 'Assigned employees');
+const assignedSummary = node('p');
+const allocationSection = node('div');
+
+function showAllocationFields() {
+  assignedSummary.textContent =
+    assignedEmployees.join(', ') || 'No employees selected';
+
+  allocationSection.replaceChildren();
+  allocationFields.clear();
+
+  for (const employee of assignedEmployees) {
+    const remaining = 100 - allocatedPercent(
+      user.projects,
+      employee,
+      existingProject,
+    );
+
+    const input = node('input');
+    input.type = 'number';
+    input.min = '0';
+    input.max = String(Math.max(0, remaining));
+    input.step = '1';
+    input.required = true;
+    input.value = draftPercentages.get(employee) ?? '0';
+
+    input.addEventListener('input', () => {
+      draftPercentages.set(employee, input.value);
+    });
+
+    const label = node(
+      'label',
+      `Allocation (%) for ${employee} · ${Math.max(0, remaining)}% available for this project`,
+    );
+
+    label.append(input);
+    allocationSection.append(label);
+    allocationFields.set(employee, input);
+  }
+}
 
 const chooseEmployees = button('Choose employees', () => {
   renderEmployeePicker(main, assignedEmployees, (selection) => {
     assignedEmployees = selection;
-    assignedSummary.textContent =
-      selection.join(', ') || 'No employees selected';
+    showAllocationFields();
   });
-
 });
+
+showAllocationFields();
+
   const save = button(existingProject ? 'Save changes' : 'Save project');
   save.type = 'submit';
 
@@ -172,7 +218,8 @@ const chooseEmployees = button('Choose employees', () => {
   descriptionInput,
   assignedLabel,
   assignedSummary,
-  chooseEmployees,
+   chooseEmployees,
+  allocationSection,
   node('p', 'If nobody is selected, the manager is assigned automatically.'),
   error,
   actions,
@@ -190,12 +237,20 @@ const chooseEmployees = button('Choose employees', () => {
       nameInput.focus();
       return;
     }
+   const allocations = [...allocationFields].map(([employee, input]) => ({
+  employee,
+  percent: input.valueAsNumber,
+}));
 
+if (allocations.length === 0) {
+  allocations.push({ employee: user.name, percent: 0 });
+}
    const updatedProject = {
   ...existingProject,
   name,
-  description: descriptionInput.value.trim(),
-  assignedEmployees: assignedEmployees.length
+     description: descriptionInput.value.trim(),
+    allocations,
+    assignedEmployees: assignedEmployees.length
     ? assignedEmployees.join(', ')
     : user.name,
 };
@@ -307,4 +362,62 @@ for (const name of assignedEmployees) {
   main.replaceChildren(title, searchLabel, search, wrapper, actions);
   showEmployees();
   title.focus();
+}
+function allocatedPercent(projects, employee, excludedProject) {
+  return projects.reduce((total, project) => {
+    if (project === excludedProject) return total;
+
+    return total + (project.allocations ?? [])
+      .filter((allocation) => allocation.employee === employee)
+      .reduce((sum, allocation) => sum + allocation.percent, 0);
+  }, 0);
+}
+
+function employeeFullName(name) {
+  return demoEmployees.find(
+    (employee) => employee.name.split(' ')[0] === name,
+  )?.name ?? name;
+}
+export function renderCapacity(user, onBack) {
+  const { sidebar, main } = shell(
+    'Employee availability',
+    'Manager account',
+    true,
+  );
+
+  const nav = node('nav');
+  nav.setAttribute('aria-label', 'Workspace');
+  nav.append(button('Back to Dashboard', onBack));
+  sidebar.append(nav);
+
+  const table = node('table');
+  table.setAttribute('aria-label', 'Employee capacity');
+
+  const header = table.createTHead().insertRow();
+  for (const title of ['Employee', 'Allocated', 'Remaining']) {
+    const heading = node('th', title);
+    heading.scope = 'col';
+    header.append(heading);
+  }
+
+  const employees = new Set(demoEmployees.map(({ name }) => name));
+  for (const project of user.projects) {
+    for (const { employee } of project.allocations ?? []) {
+      employees.add(employee);
+    }
+  }
+
+  const body = table.createTBody();
+  for (const employee of employees) {
+    const allocated = allocatedPercent(user.projects, employee);
+    body.insertRow().append(
+      node('td', employee),
+      node('td', `${allocated}%`),
+      node('td', `${100 - allocated}%`),
+    );
+  }
+
+  const wrapper = node('div', undefined, 'table-wrap');
+  wrapper.append(table);
+  main.append(wrapper);
 }
