@@ -11,9 +11,11 @@ import lombok.Getter;
 public class DatabaseManager
 {
   private final IProjectDAO projectDAO;
+  private final IUserDAO userDAO;
 
   public DatabaseManager()
   {
     projectDAO = new InMemoryProjectDAO();
+    userDAO = new InMemoryUserDAO();
   }
 }
