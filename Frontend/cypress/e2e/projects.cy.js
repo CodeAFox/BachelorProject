@@ -18,7 +18,7 @@ describe('Add Project', () => {
     cy.contains('h1', /^Projects$/).should('be.visible')
     cy.contains('table[aria-label="Projects"] tbody tr', projectName)
       .should('be.visible')
-      .and('contain.text', 'Unassigned')
+      .and('contain.text', 'Manager')
   })
 })
 
