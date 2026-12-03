@@ -6,8 +6,12 @@ export function renderDashboard(user, onSignedOut, focus = false) {
   const manager = user.role === 'manager';
   const { sidebar, main } = shell('Dashboard', manager ? 'Manager account' : 'Employee account', focus);
   const openProjects = () => {
-  renderProjects(user, () => renderDashboard(user, onSignedOut, true));
-  };
+  renderProjects(
+    user,
+    () => renderDashboard(user, onSignedOut, true),
+    (updatedUser) => renderDashboard(updatedUser, onSignedOut, true),
+  );
+};
   const openAddProject = () => {
   renderAddProject(
     user,
