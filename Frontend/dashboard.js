@@ -42,7 +42,13 @@ const openProjects = () => showProjectsFor(user);
     },
   }, startOnAdd);
 };
-  nav.append(current, button('Projects', openProjects), button('Employees', manager ? () => openEmployees() : coming('Employees')), button('My Profile', coming('My Profile')), signOutButton);
+ nav.append(current, button('Projects', openProjects));
+
+if (manager) {
+  nav.append(button('Employees', () => openEmployees()));
+}
+
+nav.append(button('My Profile', coming('My Profile')), signOutButton);
   sidebar.append(nav);
   main.append(node('p', 'Welcome, ' + user.name.split(' ')[0]));
   const cards = node('div', undefined, 'cards');
