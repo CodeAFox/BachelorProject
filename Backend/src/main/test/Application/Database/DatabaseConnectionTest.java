@@ -1,4 +1,20 @@
 package Application.Database;
+import org.junit.jupiter.api.Test;
+import java.sql.Connection;
+import java.sql.SQLException;
 
-public class DatabaseConnectionTest {
+import static org.junit.jupiter.api.Assertions.*;
+
+public class DatabaseConnectionTest
+{
+    @Test
+    void testDatabaseConnection() throws SQLException
+    {
+        try (Connection connection = DatabaseConnection.getConnection())
+        {
+            assertNotNull(connection);
+            assertFalse(connection.isClosed());
+            assertTrue(connection.isValid(5));
+        }
+    }
 }
