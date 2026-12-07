@@ -1,8 +1,8 @@
-INSERT INTO employee (name, position, salary)
+INSERT INTO employee (name, email, position, salary, password_hash, role)
 VALUES
-    ('Sophia Justin', 'Software Engineer', 42000.00),
-    ('Kristy Csilla', 'Project Manager', 48000.00),
-    ('Salomeea Tricolici', 'Test Engineer', 15000.00);
+    ('Sophia Justin', 'sophia@example.com', 'Software Engineer', 42000.00, 'Sophia123', 'employee'),
+    ('Kristy Csilla', 'kristy@example.com', 'Project Manager', 48000.00, 'Kristy123', 'manager'),
+    ('Salomeea Tricolici', 'salomeea@example.com', 'Test Engineer', 15000.00, 'Salomeea123', 'employee');
 INSERT INTO project (name, description)
 VALUES
     ('Resource Management System', 'Employee and project allocation system'),

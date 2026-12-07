@@ -1,9 +1,12 @@
 CREATE TABLE employee (
-     employee_id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-     name VARCHAR(100) NOT NULL,
-     position VARCHAR(100) NOT NULL,
-     salary NUMERIC(12, 2) NOT NULL CHECK (salary >= 0)
- );
+    employee_id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    email VARCHAR(255) NOT NULL UNIQUE,
+    position VARCHAR(100) NOT NULL,
+    salary NUMERIC(12,2) NOT NULL CHECK (salary >= 0),
+    password_hash VARCHAR(255) NOT NULL,
+    role VARCHAR(20) NOT NULL DEFAULT 'employee' CHECK (role IN ('manager', 'employee'))
+);
 CREATE TABLE project (
     project_id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     name VARCHAR(150) NOT NULL,
