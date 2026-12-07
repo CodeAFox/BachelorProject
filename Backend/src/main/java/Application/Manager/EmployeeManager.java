@@ -65,6 +65,13 @@ public class EmployeeManager implements IEmployeeManager
     return dbs.getEmployeeDAO().editEmployee(id, employee);
   }
 
+  /**
+   * Method for applying filters to a list of {@link Employee} entities
+   * @param allEmployees The list of {@link Employee} entities
+   * @param nameFilter The filter to be applied to each entity's name
+   * @param positionFilter The filter to be applied to each entity's position
+   * @return The filtered list of {@link Employee} entities
+   */
   private List<Employee> applyFilters(List<Employee> allEmployees, Optional<String> nameFilter, Optional<String> positionFilter)
   {
     List<Employee> filteredEmployees = new ArrayList<>(allEmployees);
