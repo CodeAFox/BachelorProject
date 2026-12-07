@@ -3,10 +3,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
-import java.sql.Connection;
-import java.sql.DriverManager;
-import java.sql.PreparedStatement;
-import java.sql.SQLException;
+import java.sql.*;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -39,29 +36,31 @@ public class DatabaseConstraintTest {
     @Test
     void testNegativeSalaryIsRejected() throws SQLException
     {
-        String sql = "INSERT INTO employee (name, position, salary) VALUES (?, ?, ?)";
+        String sql = "INSERT INTO employee (name, email, position, salary, password_hash) VALUES (?, ?, ?, ?, ?)";
         try (PreparedStatement statement = connection.prepareStatement(sql))
         {
             statement.setString(1, "Test Employee");
-            statement.setString(2, "Developer");
-            statement.setInt(3, -5000);
+            statement.setString(2, "test@example.com");
+            statement.setString(3, "Developer");
+            statement.setInt(4, -5000);
+            statement.setString(5, "Test123");
 
             SQLException exception = assertThrows(
-                SQLException.class,
-                statement::executeUpdate
-            );
+                SQLException.class, statement::executeUpdate);
             assertEquals("23514", exception.getSQLState());
         }
     }
     @Test
     void testNullEmployeeNameIsRejected() throws SQLException
     {
-        String sql = "INSERT INTO employee (name, position, salary) VALUES (?, ?, ?)";
+        String sql = "INSERT INTO employee (name, email, position, salary, password_hash) VALUES (?, ?, ?, ?, ?)";
         try (PreparedStatement statement = connection.prepareStatement(sql))
         {
             statement.setString(1, null);
-            statement.setString(2, "Developer");
-            statement.setInt(3, 40000);
+            statement.setString(2, "test@example.com");
+            statement.setString(3, "Developer");
+            statement.setInt(4, 40000);
+            statement.setString(5, "Test123");
 
             SQLException exception = assertThrows(SQLException.class, statement::executeUpdate);
             assertEquals("23502", exception.getSQLState());
@@ -92,6 +91,120 @@ public class DatabaseConstraintTest {
 
             SQLException exception = assertThrows(SQLException.class, statement::executeUpdate);
             assertEquals("23505", exception.getSQLState());
+        }
+    }
+    @Test
+    void testDuplicateEmailIsRejected() throws SQLException
+    {
+        String sql = "INSERT INTO employee (name, email, position, salary, password_hash) VALUES (?, ?, ?, ?, ?)";
+
+        try (PreparedStatement statement = connection.prepareStatement(sql))
+        {
+            statement.setString(1, "John");
+            statement.setString(2, "john@example.com");
+            statement.setString(3, "Developer");
+            statement.setInt(4, 40000);
+            statement.setString(5, "Test123");
+
+            statement.executeUpdate();
+
+            statement.setString(1, "James");
+
+            SQLException exception = assertThrows(SQLException.class, statement::executeUpdate);
+
+            assertEquals("23505", exception.getSQLState());
+        }
+    }
+    @Test
+    void testNullEmailIsRejected() throws SQLException
+    {
+        String sql = "INSERT INTO employee (name, email, position, salary, password_hash) VALUES (?, ?, ?, ?, ?)";
+
+        try (PreparedStatement statement = connection.prepareStatement(sql))
+        {
+            statement.setString(1, "John");
+            statement.setString(2, null);
+            statement.setString(3, "Developer");
+            statement.setInt(4, 40000);
+            statement.setString(5, "Test123");
+
+            SQLException exception = assertThrows(SQLException.class, statement::executeUpdate);
+
+            assertEquals("23502", exception.getSQLState());
+        }
+    }
+    @Test
+    void testNullPasswordIsRejected() throws SQLException
+    {
+        String sql = "INSERT INTO employee (name, email, position, salary, password_hash) VALUES (?, ?, ?, ?, ?)";
+
+        try (PreparedStatement statement = connection.prepareStatement(sql))
+        {
+            statement.setString(1, "John");
+            statement.setString(2, "john@example.com");
+            statement.setString(3, "Developer");
+            statement.setInt(4, 40000);
+            statement.setString(5, null);
+
+            SQLException exception = assertThrows(SQLException.class, statement::executeUpdate);
+
+            assertEquals("23502", exception.getSQLState());
+        }
+    }
+    @Test
+    void testInvalidRoleIsRejected() throws SQLException
+    {
+        String sql = "INSERT INTO employee (name, email, position, salary, password_hash, role) VALUES (?, ?, ?, ?, ?, ?)";
+
+        try (PreparedStatement statement = connection.prepareStatement(sql))
+        {
+            statement.setString(1, "John");
+            statement.setString(2, "john@example.com");
+            statement.setString(3, "Developer");
+            statement.setInt(4, 40000);
+            statement.setString(5, "Test123");
+            statement.setString(6, "admin");
+
+            SQLException exception = assertThrows(SQLException.class, statement::executeUpdate);
+
+            assertEquals("23514", exception.getSQLState());
+        }
+    }
+    @Test
+    void testDefaultRoleIsEmployee() throws SQLException
+    {
+        String sql = "INSERT INTO employee (name, email, position, salary, password_hash) VALUES (?, ?, ?, ?, ?) RETURNING role";
+
+        try (PreparedStatement statement = connection.prepareStatement(sql))
+        {
+            statement.setString(1, "John");
+            statement.setString(2, "john@example.com");
+            statement.setString(3, "Developer");
+            statement.setInt(4, 40000);
+            statement.setString(5, "Test123");
+
+            try (ResultSet result = statement.executeQuery())
+            {
+                assertTrue(result.next());
+                assertEquals("employee", result.getString("role"));
+            }
+        }
+    }
+    @Test
+    void testManagerRoleIsAccepted() throws SQLException
+    {
+        String sql = "INSERT INTO employee (name, email, position, salary, password_hash, role) VALUES (?, ?, ?, ?, ?, ?)";
+
+        try (PreparedStatement statement = connection.prepareStatement(sql))
+        {
+            statement.setString(1, "John");
+            statement.setString(2, "john@example.com");
+            statement.setString(3, "Project Manager");
+            statement.setInt(4, 48000);
+            statement.setString(5, "Test123");
+            statement.setString(6, "manager");
+
+            assertEquals(1, statement.executeUpdate());
         }
     }
 }
