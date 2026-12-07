@@ -2,6 +2,7 @@ package Application.Manager;
 
 import Application.Database.DatabaseManager;
 import Application.Entities.Base.Employee;
+import Application.Entities.DTO.EmployeeAuthenticationDTO;
 import Application.Manager.Interface.IEmployeeManager;
 
 import java.util.ArrayList;
@@ -25,7 +26,7 @@ public class EmployeeManager implements IEmployeeManager
    * Implementation of adding an {@link Employee}
    * @param employee The {@link Employee} to be added
    */
-  @Override public void addEmployee(Employee employee)
+  @Override public void addEmployee(EmployeeAuthenticationDTO employee)
   {
     dbs.getEmployeeDAO().addEmployee(employee);
   }

@@ -2,6 +2,7 @@ package Application.Database.InMemory;
 
 import Application.Database.Interface.IEmployeeDAO;
 import Application.Entities.Base.Employee;
+import Application.Entities.DTO.EmployeeAuthenticationDTO;
 import Application.Exception.NullSavedToDatabaseException;
 
 import java.util.ArrayList;
@@ -9,14 +10,14 @@ import java.util.List;
 
 public class InMemoryEmployeeDAO implements IEmployeeDAO
 {
-  private ArrayList<Employee> employees = new ArrayList<>();
+  private ArrayList<EmployeeAuthenticationDTO> employees = new ArrayList<>();
 
   /**
    * In memory implementation of add employee. Adds an {@link Employee} to the {@link ArrayList}
    * @param employee The {@link Employee} to be saved
    * @throws NullSavedToDatabaseException thrown if a null entity is attempted to be saved to the database
    */
-  @Override public void addEmployee(Employee employee)
+  @Override public void addEmployee(EmployeeAuthenticationDTO employee)
       throws NullSavedToDatabaseException
   {
     if(employee == null)
@@ -33,7 +34,7 @@ public class InMemoryEmployeeDAO implements IEmployeeDAO
    */
   public Employee getEmployee(int id)
   {
-    return employees.get(id);
+    return employees.get(id).getEmployee();
   }
 
   /**
@@ -42,7 +43,8 @@ public class InMemoryEmployeeDAO implements IEmployeeDAO
    */
   @Override public List<Employee> getAllEmployees()
   {
-    return new ArrayList<>(employees);
+    return new ArrayList<>(employees.stream().map(
+        EmployeeAuthenticationDTO::getEmployee).toList());
   }
 
   /**
@@ -62,6 +64,10 @@ public class InMemoryEmployeeDAO implements IEmployeeDAO
    */
   @Override public Employee editEmployee(int id, Employee employee)
   {
-    return employees.set(id, employee);
+    EmployeeAuthenticationDTO temp = employees.get(id);
+    temp.setEmployee(employee);
+    employees.set(id, temp);
+
+    return employees.get(id).getEmployee();
   }
 }

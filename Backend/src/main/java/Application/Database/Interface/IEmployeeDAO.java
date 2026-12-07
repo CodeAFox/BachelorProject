@@ -1,6 +1,7 @@
 package Application.Database.Interface;
 
 import Application.Entities.Base.Employee;
+import Application.Entities.DTO.EmployeeAuthenticationDTO;
 import Application.Exception.NullSavedToDatabaseException;
 
 import java.util.List;
@@ -12,7 +13,7 @@ public interface IEmployeeDAO
    * @param employee The {@link Employee} to be saved
    * @throws NullSavedToDatabaseException thrown if a null entity is attempted to be saved
    */
-  void addEmployee(Employee employee) throws NullSavedToDatabaseException;
+  void addEmployee(EmployeeAuthenticationDTO employee) throws NullSavedToDatabaseException;
   /**
    * Interface method for getting an {@link Employee} from the database
    * @param id The ID of the {@link Employee} to be retrieved
