@@ -1,4 +1,4 @@
-package Application.Security;
+package Application.Security.Configuration;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -28,7 +28,7 @@ public class SecurityConfig
         .authorizeHttpRequests(auth ->
         {
           // public endpoints (new user, generate token, etc)
-          auth.requestMatchers("").permitAll()
+          auth.requestMatchers("/auth/addNewEmployee").permitAll()
 
           // role based access points
               //.requestMatchers().hasAuthority()
