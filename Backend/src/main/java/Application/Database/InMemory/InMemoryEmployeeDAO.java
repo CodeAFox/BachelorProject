@@ -2,8 +2,10 @@ package Application.Database.InMemory;
 
 import Application.Database.Interface.IEmployeeDAO;
 import Application.Entities.Base.Employee;
+import Application.Entities.Base.Role;
 import Application.Entities.DTO.EmployeeAuthenticationDTO;
 import Application.Exception.NullSavedToDatabaseException;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -11,6 +13,20 @@ import java.util.List;
 public class InMemoryEmployeeDAO implements IEmployeeDAO
 {
   private ArrayList<EmployeeAuthenticationDTO> employees = new ArrayList<>();
+  public static InMemoryEmployeeDAO instance;
+
+  private InMemoryEmployeeDAO()
+  {
+    employees.add(new EmployeeAuthenticationDTO(new Employee(1, "Jane Doe", "Software Engineer", 30.5f, Role.MANAGER), "janedoe@gmail.com", "$2a$10$doC8diJDjzfT37uz73luSu6C1Fi4/QrI2ER69zwSGGc5O.wgf6FLW"));
+  }
+  public static synchronized InMemoryEmployeeDAO getInstance()
+  {
+    if(instance == null)
+    {
+      instance = new InMemoryEmployeeDAO();
+    }
+    return instance;
+  }
 
   /**
    * In memory implementation of add employee. Adds an {@link Employee} to the {@link ArrayList}
@@ -24,6 +40,7 @@ public class InMemoryEmployeeDAO implements IEmployeeDAO
     {
       throw new NullSavedToDatabaseException("Employee");
     }
+
     employees.add(employee);
   }
 
@@ -69,5 +86,10 @@ public class InMemoryEmployeeDAO implements IEmployeeDAO
     employees.set(id, temp);
 
     return employees.get(id).getEmployee();
+  }
+
+  @Override public EmployeeAuthenticationDTO getEmployeeByEmail(String email)
+  {
+    return employees.stream().filter(employee -> employee.getEmail().equals(email)).findFirst().orElse(null);
   }
 }

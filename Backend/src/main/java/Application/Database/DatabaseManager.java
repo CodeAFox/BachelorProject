@@ -20,6 +20,6 @@ public class DatabaseManager
   public DatabaseManager()
   {
     projectDAO = new InMemoryProjectDAO();
-    employeeDAO = new InMemoryEmployeeDAO();
+    employeeDAO = InMemoryEmployeeDAO.getInstance();
   }
 }
