@@ -64,11 +64,9 @@ export function renderProjects(user, onBack, onUpdate) {
     table.setAttribute("aria-label", "Projects");
 
     const header = table.createTHead().insertRow();
-    const columns = [
-      "Project",
-      isManager ? "Assigned employees" : "Description",
-      "Action",
-    ];
+    const columns = isManager
+  ? ['Project', 'Assigned employees', 'Action']
+  : ['Project', 'Description', 'My allocation', 'Action'];
 
     for (const column of columns) {
       const heading = node("th", column);
@@ -85,6 +83,10 @@ export function renderProjects(user, onBack, onUpdate) {
         : project.description;
 
       row.append(node("td", project.name), node("td", summary || "—"));
+      if (!isManager) {
+  const allocation = project.allocationPercent;
+  row.append(node('td', allocation == null ? '—' : `${allocation}%`));
+}
 
       const details = button("View details", () => {
         message(

@@ -2,6 +2,7 @@ import { signOut } from './api.js';
 import { button, message, node, shell } from './ui.js';
 import { renderAddProject, renderCapacity, renderProjects } from './projects.js';
 import { renderEmployees } from './employees.js';
+import { renderMyProfile } from './MyProfile.js';
 
 export function renderDashboard(user, onSignedOut, focus = false) {
   const manager = user.role === 'manager';
@@ -24,7 +25,9 @@ const openProjects = () => showProjectsFor(user);
 };
   const nav = node('nav');
   nav.setAttribute('aria-label', 'Workspace');
-  const current = button('Dashboard', () => main.querySelector('h1').focus());
+ const current = button('Dashboard', () => {
+  renderDashboard(user, onSignedOut, true);
+});
   current.setAttribute('aria-current', 'page');
   const coming = title => () => message(title, 'This page is outside the current starter.');
   const signOutButton = button('Sign out', () => message('Sign out', 'Are you sure you want to sign out?', async () => {
@@ -48,7 +51,7 @@ if (manager) {
   nav.append(button('Employees', () => openEmployees()));
 }
 
-nav.append(button('My Profile', coming('My Profile')), signOutButton);
+nav.append(button('My Profile', () => renderMyProfile(user, nav)), signOutButton);
   sidebar.append(nav);
   main.append(node('p', 'Welcome, ' + user.name.split(' ')[0]));
   const cards = node('div', undefined, 'cards');
@@ -82,7 +85,11 @@ nav.append(button('My Profile', coming('My Profile')), signOutButton);
     const table = node('table');
     table.setAttribute('aria-label', projectTitle.textContent);
     const head = table.createTHead().insertRow();
-    for (const name of ['Project', manager ? 'Assigned employees' : 'Description', 'Action']) {
+    const columns = manager
+  ? ['Project', 'Assigned employees', 'Action']
+  : ['Project', 'Description', 'My allocation', 'Action'];
+
+for (const name of columns) {
       const th = node('th', name);
       th.scope = 'col';
       head.append(th);
@@ -91,6 +98,10 @@ nav.append(button('My Profile', coming('My Profile')), signOutButton);
     for (const project of user.projects) {
       const row = rows.insertRow();
       row.append(node('td', project.name), node('td', manager ? project.assignedEmployees : project.description));
+      if (!manager) {
+  const allocation = project.allocationPercent;
+  row.append(node('td', allocation == null ? '—' : `${allocation}%`));
+}
       const view = button(manager ? 'View project' : 'View details', () => message(project.name, project.description));
       view.setAttribute('aria-label', 'View ' + project.name);
       row.insertCell().append(view);

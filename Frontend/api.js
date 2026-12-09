@@ -96,28 +96,33 @@ function demoManager() {
 function demoEmployee(user) {
   if (!user) return null;
 
-  // The original demo projects store Alex's first name only.
+  // The original demo projects list Alex by first name.
   const legacyName = user.email === 'alex@example.com' ? 'Alex' : null;
+  const assignedProjects = [];
 
-  return {
-    ...user,
-    projects: demoProjects.filter((project) => {
-      if (project.allocations) {
-        return project.allocations.some(
-          ({ employee }) => employee === user.name,
-        );
-      }
+  for (const project of demoProjects) {
+    const allocation = project.allocations?.find(
+      ({ employee }) => employee === user.name,
+    );
 
+    if (allocation) {
+      assignedProjects.push({
+        ...project,
+        allocationPercent: allocation.percent,
+      });
+    } else if (!project.allocations) {
       const names = (project.assignedEmployees ?? '')
         .split(',')
         .map((name) => name.trim());
 
-      return names.includes(user.name) ||
-        (legacyName !== null && names.includes(legacyName));
-    }),
-  };
-}
+      if (names.includes(user.name) || names.includes(legacyName)) {
+        assignedProjects.push({ ...project, allocationPercent: null });
+      }
+    }
+  }
 
+  return { ...user, projects: assignedProjects };
+}
 export async function getSession() {
   if (!DEMO_MODE) return request('GET');
 
