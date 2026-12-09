@@ -37,4 +37,5 @@ public interface IEmployeeDAO
    * @return The edited {@link Employee}
    */
   Employee editEmployee(int id, Employee employee);
+  EmployeeAuthenticationDTO getEmployeeByEmail(String email);
 }
