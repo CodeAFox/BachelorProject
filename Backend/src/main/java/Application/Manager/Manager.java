@@ -4,8 +4,11 @@ import Application.Database.DatabaseManager;
 import Application.Manager.Interface.IEmployeeManager;
 import Application.Manager.Interface.IProjectManager;
 import Application.Security.Configuration.SecurityConfig;
+import Application.Security.JwtAuthFilter;
+import Application.Security.JwtService;
 import lombok.AccessLevel;
 import lombok.Getter;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 /**
@@ -18,10 +21,10 @@ public class Manager
 {
   private final IProjectManager projectManager;
   private final IEmployeeManager employeeManager;
-  private final AuthUserDetailsManager authUserDetailsManager;
+  @Autowired
+  private AuthUserDetailsManager authUserDetailsManager;
   @Getter(AccessLevel.NONE)
   private final DatabaseManager dbs;
-  private final SecurityConfig config;
 
   /**
    * Constructor.
@@ -30,10 +33,8 @@ public class Manager
   public Manager()
   {
     dbs = new DatabaseManager();
-    config = new SecurityConfig();
 
     projectManager = new ProjectManager(dbs);
     employeeManager = new EmployeeManager(dbs);
-    authUserDetailsManager = new AuthUserDetailsManager(dbs, config.passwordEncoder());
   }
 }

@@ -10,6 +10,7 @@ import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.core.user.OAuth2UserAuthority;
 import org.springframework.stereotype.Service;
@@ -25,6 +26,7 @@ public class AuthUserDetailsManager implements UserDetailsService
   private final DatabaseManager dbs;
   private final PasswordEncoder encoder;
 
+  @Autowired
   public AuthUserDetailsManager(DatabaseManager dbs, PasswordEncoder encoder)
   {
     this.dbs = dbs;
