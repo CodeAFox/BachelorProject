@@ -160,3 +160,45 @@ table[aria-label="Projects"] td button+button {
 .password-toggle.is-revealed .password-eye-slash {
   display: inline;
 }
+
+.employee-profile-card {
+  padding: clamp(16px, 3vw, 24px);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.employee-profile-details {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: 20px;
+}
+
+.employee-profile-details p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.employee-profile-details strong {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 0.875rem;
+}
+
+.employee-profile-card h2 {
+  margin: 0 0 12px;
+}
+
+.employee-profile-projects {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.employee-profile-projects li {
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: var(--muted);
+}

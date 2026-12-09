@@ -142,20 +142,37 @@ export function renderEmployees(user, navigation, startOnAdd = false) {
         (uniqueFirstName && names.includes(firstName));
     });
 
-    main.append(
-      node('p', `Full name: ${employee.name}`),
-      node('p', `Email: ${employee.email}`),
-      node('p', `Position: ${employee.position}`),
-      node('h2', 'Assigned projects'),
-    );
+   const detailsCard = node('section', undefined, 'employee-profile-card');
+detailsCard.setAttribute('aria-label', 'Employee details');
 
-    if (projects.length) {
-      const list = node('ul');
-      for (const project of projects) list.append(node('li', project.name));
-      main.append(list);
-    } else {
-      main.append(node('p', 'No assigned projects.'));
-    }
+const details = node('div', undefined, 'employee-profile-details');
+
+for (const [label, value] of [
+  ['Full name', employee.name],
+  ['Email', employee.email],
+  ['Position', employee.position],
+]) {
+  const field = node('p');
+  field.append(node('strong', `${label}:`), ` ${value}`);
+  details.append(field);
+}
+
+detailsCard.append(details);
+
+const projectsCard = node('section', undefined, 'employee-profile-card');
+projectsCard.append(node('h2', 'Assigned projects'));
+
+if (projects.length) {
+  const list = node('ul', undefined, 'employee-profile-projects');
+  for (const project of projects) {
+    list.append(node('li', project.name));
+  }
+  projectsCard.append(list);
+} else {
+  projectsCard.append(node('p', 'No assigned projects.'));
+}
+
+main.append(detailsCard, projectsCard);
 
     const actions = node('div', undefined, 'actions');
     actions.append(button('Back to Employees', showDirectory));
