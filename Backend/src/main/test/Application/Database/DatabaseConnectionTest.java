@@ -17,4 +17,13 @@ public class DatabaseConnectionTest
             assertTrue(connection.isValid(5));
         }
     }
+    @Test
+    void testConnectionToTestDatabase() throws SQLException
+    {
+        try (Connection connection = DatabaseConnection.getConnection())
+        {
+            assertEquals("project_management_test_database",
+                connection.getCatalog());
+        }
+    }
 }
