@@ -40,4 +40,28 @@ public class JwtService
         MacAlgorithm.HS256).build(), claims);
     return encoder.encode(encoderParameters).getTokenValue();
   }
+
+  public String extractEmail(String token)
+  {
+    Jwt jwt = decoder.decode(token);
+    return jwt.getClaim("sub");
+  }
+
+  public Long extractExpirationTime(String token)
+  {
+    Jwt jwt = decoder.decode(token);
+    var exp = (Instant) jwt.getClaim("exp");
+    return exp.toEpochMilli();
+  }
+
+  private boolean isTokenExpired(String token)
+  {
+    return (extractExpirationTime(token) < Instant.now().toEpochMilli());
+  }
+
+  public boolean validateToken(String token, UserDetails userDetails)
+  {
+    final String email = extractEmail(token);
+    return (email.equals(userDetails.getUsername()) && !isTokenExpired(token));
+  }
 }

@@ -1,6 +1,8 @@
 package Application.Security.Configuration;
 
 import Application.Entities.Base.Role;
+import Application.Security.JwtAuthFilter;
+import lombok.AllArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -16,11 +18,14 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 @Configuration
 @EnableWebSecurity
+@AllArgsConstructor
 public class SecurityConfig
 {
+  private final JwtAuthFilter jwtAuthFilter;
   @Bean
   public SecurityFilterChain securityFilterChain(HttpSecurity http)
   {
@@ -42,13 +47,8 @@ public class SecurityConfig
             SessionCreationPolicy.STATELESS))
         .oauth2ResourceServer(oauth2 ->
             oauth2.jwt(Customizer.withDefaults()))
+        .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class)
         .build();
-  }
-
-  @Bean
-  public PasswordEncoder passwordEncoder()
-  {
-    return new BCryptPasswordEncoder(10);
   }
 
   @Bean
