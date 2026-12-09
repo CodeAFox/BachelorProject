@@ -1,5 +1,6 @@
 package Application.Security.Configuration;
 
+import Application.Entities.Base.Role;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -28,10 +29,11 @@ public class SecurityConfig
         .authorizeHttpRequests(auth ->
         {
           // public endpoints (new user, generate token, etc)
-          auth.requestMatchers("/auth/addNewEmployee").permitAll()
+          auth.requestMatchers("/auth/login").permitAll()
 
           // role based access points
               //.requestMatchers().hasAuthority()
+              .requestMatchers("/auth/addNewEmployee").hasAuthority(Role.MANAGER.name())
 
           // all other endpoints are authenticated
               .anyRequest().authenticated();
