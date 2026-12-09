@@ -1,6 +1,9 @@
 package Application.RestAPI;
 
 import Application.Entities.Base.Employee;
+import Application.Entities.Base.Role;
+import Application.Entities.DTO.EmployeeAuthenticationDTO;
+import Application.Manager.Manager;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -11,26 +14,30 @@ public class EmployeeControllerTest
 {
   private EmployeeController employeeController;
   private Employee testEmployee;
+  private EmployeeAuthenticationDTO testEmployeeDTO;
+
+  private Manager manager;
 
   @BeforeEach
   public void SetUp()
   {
-    employeeController = new EmployeeController();
-    testEmployee = new Employee("Jane Doe", "Test position", 30.5f);
-  }
+    manager = new Manager();
 
-  @Test
-  public void managerAddEmployeeCanBeCalled()
-  {
-    Assertions.assertDoesNotThrow(()->
-        employeeController.addEmployee(testEmployee));
+    while (!manager.getEmployeeManager().getAllEmployees(Optional.empty(), Optional.empty()).isEmpty())
+    {
+      manager.getEmployeeManager().deleteEmployee(0);
+    }
+
+    employeeController = new EmployeeController();
+    testEmployee = new Employee(1, "Jane Doe", "Test position", 30.5f, Role.EMPLOYEE);
+    testEmployeeDTO = new EmployeeAuthenticationDTO(testEmployee, "janedoe@gmail.com", "test");
   }
 
   @Test
   public void managerGetEmployeeCanBeCalled()
   {
     // Arrange
-    employeeController.addEmployee(testEmployee);
+    manager.getEmployeeManager().addEmployee(testEmployeeDTO);
 
     // Assert
     Assertions.assertDoesNotThrow(()->
@@ -69,7 +76,7 @@ public class EmployeeControllerTest
   public void deleteEmployeeCanBeCalled()
   {
     // Arrange
-    employeeController.addEmployee(testEmployee);
+    manager.getEmployeeManager().addEmployee(testEmployeeDTO);
 
     // Assert
     Assertions.assertDoesNotThrow(()->
@@ -80,7 +87,7 @@ public class EmployeeControllerTest
   public void editEmployeeCanBeCalled()
   {
     // Arrange
-    employeeController.addEmployee(new Employee("test", "temp position", 34));
+    manager.getEmployeeManager().addEmployee(new EmployeeAuthenticationDTO(new Employee(1, "test", "temp position", 34, Role.EMPLOYEE), "test@gmil.com", "password"));
 
     // Assert
     Assertions.assertDoesNotThrow(()->
