@@ -1,6 +1,8 @@
 package Application.RestAPI;
 
 import Application.Entities.Base.Employee;
+import Application.Entities.Base.Skill;
+import Application.Entities.DTO.EmployeeSkillAndTraining;
 import Application.Manager.EmployeeManager;
 import Application.Manager.Manager;
 import org.springframework.web.bind.annotation.*;
@@ -34,7 +36,7 @@ public class EmployeeController
    * @return The retrieved {@link Employee}
    */
   @GetMapping("/employees/{id}")
-  public Employee getEmployee(@PathVariable int id)
+  public EmployeeSkillAndTraining getEmployee(@PathVariable int id)
   {
     return manager.getEmployeeManager().getEmployee(id);
   }
@@ -46,7 +48,7 @@ public class EmployeeController
    * @return The {@link List} of {@link Employee} entities with filters applied
    */
   @GetMapping("/employees")
-  public List<Employee> getAllEmployees(
+  public List<EmployeeSkillAndTraining> getAllEmployees(
       @PathVariable(required = false) String nameFilter,
       @PathVariable(required = false) String positionFilter
   )
@@ -69,4 +71,12 @@ public class EmployeeController
   {
     return manager.getEmployeeManager().editEmployee(id, employee);
   }
+
+  @PutMapping("employees/{employeeId}/skills/{skillId}")
+  public EmployeeSkillAndTraining editSkillForEmployee(@PathVariable int employeeId, @PathVariable int skillId, @RequestBody
+      Skill skill)
+  {
+    return manager.getEmployeeManager().editSkillForEmployee(employeeId, skillId, skill);
+  }
+
 }

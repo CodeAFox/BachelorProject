@@ -2,7 +2,9 @@ package Application.Manager;
 
 import Application.Database.DatabaseManager;
 import Application.Entities.Base.Employee;
+import Application.Entities.Base.Skill;
 import Application.Entities.DTO.EmployeeAuthenticationDTO;
+import Application.Entities.DTO.EmployeeSkillAndTraining;
 import Application.Manager.Interface.IEmployeeManager;
 
 import java.util.ArrayList;
@@ -23,8 +25,8 @@ public class EmployeeManager implements IEmployeeManager
   }
 
   /**
-   * Implementation of adding an {@link Employee}
-   * @param employee The {@link Employee} to be added
+   * Implementation of adding an {@link EmployeeAuthenticationDTO}
+   * @param employee The {@link EmployeeAuthenticationDTO} with credentials to be added
    */
   @Override public void addEmployee(EmployeeAuthenticationDTO employee)
   {
@@ -32,26 +34,45 @@ public class EmployeeManager implements IEmployeeManager
   }
 
   /**
-   * Implemented method for retrieving a {@link Employee}
+   * Implemented method for retrieving a {@link EmployeeSkillAndTraining}
    * @param id The ID of the {@link Employee} to be retrieved
-   * @return The {@link Employee} retrieved
+   * @return The {@link EmployeeSkillAndTraining} retrieved
    */
-  @Override public Employee getEmployee(int id)
+  @Override public EmployeeSkillAndTraining getEmployee(int id)
   {
-    return dbs.getEmployeeDAO().getEmployee(id);
-  }
+    EmployeeSkillAndTraining employee = new EmployeeSkillAndTraining();
 
-  @Override public List<Employee> getAllEmployees(Optional<String> nameFilter, Optional<String> positionFilter)
-  {
-    return applyFilters(dbs.getEmployeeDAO().getAllEmployees(), nameFilter, positionFilter);
+    employee.setEmployee(dbs.getEmployeeDAO().getEmployee(id));
+    employee.setSkills(dbs.getSkillDAO().getAllSkillsForEmployee(id));
+
+    return employee;
   }
 
   /**
-   * The implementation for deleting an {@link Employee}
+   * Implemented method for retrieving all {@link EmployeeSkillAndTraining} from the database
+   * @param nameFilter The {@link Optional} filter for the name of the {@link Employee}
+   * @param positionFilter The {@link Optional} filter for the position of the {@link Employee}
+   * @return The {@link List} of {@link EmployeeSkillAndTraining} entities
+   */
+  @Override public List<EmployeeSkillAndTraining> getAllEmployees(Optional<String> nameFilter, Optional<String> positionFilter)
+  {
+    List<EmployeeSkillAndTraining> employees = dbs.getEmployeeDAO().getAllEmployees().stream()
+        .map(employee ->
+            new EmployeeSkillAndTraining(
+                employee,
+                dbs.getSkillDAO().getAllSkillsForEmployee(employee.getId())
+            )).toList();
+
+    return applyFilters(employees, nameFilter, positionFilter);
+  }
+
+  /**
+   * The implementation for deleting an {@link Employee} and all related {@link Application.Entities.Base.Skill}
    * @param id The ID of the {@link Employee} to be deleted
    */
   @Override public void deleteEmployee(int id)
   {
+    dbs.getSkillDAO().deleteAllSkillsForEmployee(id);
     dbs.getEmployeeDAO().deleteEmployee(id);
   }
 
@@ -67,23 +88,38 @@ public class EmployeeManager implements IEmployeeManager
   }
 
   /**
-   * Method for applying filters to a list of {@link Employee} entities
-   * @param allEmployees The list of {@link Employee} entities
+   * Implemented method for editing a {@link Skill} for an {@link Employee}
+   * @param employeeId The ID of the {@link Employee}
+   * @param skillId The ID of the {@link Skill}
+   * @param skill The {@link Skill} containing the updated information
+   * @return The edited {@link EmployeeAuthenticationDTO} entity
+   */
+  @Override public EmployeeSkillAndTraining editSkillForEmployee(int employeeId,
+      int skillId, Skill skill)
+  {
+    dbs.getSkillDAO().editSkillForEmployee(employeeId, skillId, skill);
+
+    return new EmployeeSkillAndTraining(dbs.getEmployeeDAO().getEmployee(employeeId), dbs.getSkillDAO().getAllSkillsForEmployee(employeeId));
+  }
+
+  /**
+   * Method for applying filters to a list of {@link EmployeeSkillAndTraining} entities
+   * @param allEmployees The list of {@link EmployeeSkillAndTraining} entities
    * @param nameFilter The filter to be applied to each entity's name
    * @param positionFilter The filter to be applied to each entity's position
-   * @return The filtered list of {@link Employee} entities
+   * @return The filtered list of {@link EmployeeSkillAndTraining} entities
    */
-  private List<Employee> applyFilters(List<Employee> allEmployees, Optional<String> nameFilter, Optional<String> positionFilter)
+  private List<EmployeeSkillAndTraining> applyFilters(List<EmployeeSkillAndTraining> allEmployees, Optional<String> nameFilter, Optional<String> positionFilter)
   {
-    List<Employee> filteredEmployees = new ArrayList<>(allEmployees);
+    List<EmployeeSkillAndTraining> filteredEmployees = new ArrayList<>(allEmployees);
     if(nameFilter.isPresent())
     {
-      filteredEmployees = filteredEmployees.stream().filter(employee -> employee.getName().toLowerCase().contains(
+      filteredEmployees = filteredEmployees.stream().filter(employee -> employee.getEmployee().getName().toLowerCase().contains(
           nameFilter.get().toLowerCase())).toList();
     }
     if (positionFilter.isPresent())
     {
-      filteredEmployees = filteredEmployees.stream().filter(employee -> employee.getPosition().toLowerCase().contains(
+      filteredEmployees = filteredEmployees.stream().filter(employee -> employee.getEmployee().getPosition().toLowerCase().contains(
           positionFilter.get().toLowerCase())).toList();
     }
 

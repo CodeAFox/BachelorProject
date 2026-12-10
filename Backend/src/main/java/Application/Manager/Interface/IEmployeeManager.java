@@ -1,7 +1,9 @@
 package Application.Manager.Interface;
 
 import Application.Entities.Base.Employee;
+import Application.Entities.Base.Skill;
 import Application.Entities.DTO.EmployeeAuthenticationDTO;
+import Application.Entities.DTO.EmployeeSkillAndTraining;
 import Application.Exception.NullSavedToDatabaseException;
 
 import java.util.List;
@@ -20,14 +22,14 @@ public interface IEmployeeManager
    * @param id The ID of the {@link Employee} to be retrieved
    * @return The {@link Employee} retrieved
    */
-  Employee getEmployee(int id);
+  EmployeeSkillAndTraining getEmployee(int id);
   /**
    * Interface method for retrieving a {@link List} of all {@link Employee} entities
    * @param nameFilter The {@link Optional} filter for the name of the {@link Employee}
    * @param positionFilter The {@link Optional} filter for the position of the {@link Employee}
    * @return The {@link List} of {@link Employee} entities retrieved and filtered
    */
-  List<Employee> getAllEmployees(Optional<String> nameFilter, Optional<String> positionFilter);
+  List<EmployeeSkillAndTraining> getAllEmployees(Optional<String> nameFilter, Optional<String> positionFilter);
   /**
    * Interface method for deleting an {@link Employee}
    * @param id The ID of the {@link Employee} to be deleted
@@ -40,4 +42,13 @@ public interface IEmployeeManager
    * @return The edited {@link Employee}
    */
   Employee editEmployee(int id, Employee employee);
+
+  /**
+   * Method for editing a {@link Skill} of an {@link EmployeeSkillAndTraining} entity
+   * @param employeeId The ID of the {@link Employee}
+   * @param skillId The ID of the {@link Skill}
+   * @param skill The {@link Skill} containing the updated information
+   * @return The updated {@link EmployeeSkillAndTraining}
+   */
+  EmployeeSkillAndTraining editSkillForEmployee(int employeeId, int skillId, Skill skill);
 }
