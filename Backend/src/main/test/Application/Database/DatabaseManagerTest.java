@@ -1,8 +1,7 @@
 package Application.Database;
 
-import Application.Entities.Base.Employee;
-import Application.Entities.Base.Project;
-import Application.Entities.Base.Role;
+import Application.Database.InMemory.InMemorySkillDAO;
+import Application.Entities.Base.*;
 import Application.Entities.DTO.EmployeeAuthenticationDTO;
 import Application.Exception.NullSavedToDatabaseException;
 import org.junit.jupiter.api.Assertions;
@@ -11,6 +10,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.util.Assert;
 
 import java.util.ArrayList;
+import java.util.NoSuchElementException;
 
 public class DatabaseManagerTest
 {
@@ -18,6 +18,7 @@ public class DatabaseManagerTest
   private Project testProject;
   private Employee testEmployee;
   private EmployeeAuthenticationDTO testEmployeeDTO;
+  private Skill testSkill;
   @BeforeEach
   public void setUp()
   {
@@ -29,9 +30,12 @@ public class DatabaseManagerTest
       dbs.getEmployeeDAO().deleteEmployee(0);
     }
 
+    InMemorySkillDAO.getInstance().resetDatabase();
+
     testProject = new Project("Test", "This is a test project");
     testEmployee = new Employee(1, "Jane Doe", "test position", 30, Role.EMPLOYEE);
     testEmployeeDTO = new EmployeeAuthenticationDTO(testEmployee, "janedoe@gmail.com", "test");
+    testSkill = new Skill(1, "Database management", SkillLevel.LOW);
   }
 
   // Tests for Project
@@ -250,5 +254,69 @@ public class DatabaseManagerTest
     Assertions.assertEquals(testEmployee.getName(), dbs.getEmployeeDAO().getEmployee(0).getName());
     Assertions.assertEquals(testEmployee.getPosition(), dbs.getEmployeeDAO().getEmployee(0).getPosition());
     Assertions.assertEquals(testEmployee.getSalary(), dbs.getEmployeeDAO().getEmployee(0).getSalary());
+  }
+
+  @Test
+  public void skillDAOIsNotNull()
+  {
+    Assertions.assertNotNull(dbs.getSkillDAO());
+  }
+
+  @Test
+  public void skillCannotBeAddedToNonexistentEmployee()
+  {
+    Assertions.assertThrows(NoSuchElementException.class, ()->
+        dbs.getSkillDAO().addSkillToEmployee(5, testSkill));
+  }
+
+  @Test
+  public void skillGetsAddedToEmployee()
+  {
+    // Arrange
+    Assertions.assertEquals(0, dbs.getSkillDAO().getAllSkillsForEmployee(2).size());
+
+    // Act
+    dbs.getSkillDAO().addSkillToEmployee(2, testSkill);
+
+    // Assert
+    Assertions.assertEquals(1, dbs.getSkillDAO().getAllSkillsForEmployee(2).size());
+  }
+
+  @Test
+  public void sameSkillGetsAddedToEmployee()
+  {
+    // Act
+    dbs.getSkillDAO().addSkillToEmployee(2, testSkill);
+
+    // Assert
+    Assertions.assertEquals(new Skill(1, "Database management", SkillLevel.LOW), dbs.getSkillDAO().getSkillForEmployee(2, 1));
+  }
+
+  @Test
+  public void editingSkillChangesIt()
+  {
+    // Arrange
+    dbs.getSkillDAO().addSkillToEmployee(2, testSkill);
+
+    // Act
+    dbs.getSkillDAO().editSkillForEmployee(2, 1, new Skill(1, "Database management", SkillLevel.HIGH));
+
+    // Assert
+    Assertions.assertNotEquals(testSkill, dbs.getSkillDAO().getSkillForEmployee(2, 1));
+    Assertions.assertEquals(new Skill(1, "Database management", SkillLevel.HIGH), dbs.getSkillDAO().getSkillForEmployee(2, 1));
+  }
+
+  @Test
+  public void deletingSkillGetsRidOfIt()
+  {
+    // Arrange
+    dbs.getSkillDAO().addSkillToEmployee(3, testSkill);
+    Assertions.assertEquals(1, dbs.getSkillDAO().getAllSkillsForEmployee(3).size());
+
+    // Act
+    dbs.getSkillDAO().deleteSkillForEmployee(3, 1);
+
+    // Assert
+    Assertions.assertEquals(0, dbs.getSkillDAO().getAllSkillsForEmployee(3).size());
   }
 }
