@@ -1,5 +1,6 @@
 import { button, node, shell } from './ui.js';
 import {checkInitialPassword, createDemoEmployeeAccount, getCreatedDemoEmployees } from './api.js';
+import { renderProfileSelections } from './MyProfile.js';
 
 const demoEmployees = [
   { name: 'Alex Morgan', email: 'alex@example.com', position: 'Developer' },
@@ -188,7 +189,11 @@ list.append(item);
   projectsCard.append(node('p', 'No assigned projects.'));
 }
 
-main.append(detailsCard, projectsCard);
+main.append(
+  detailsCard,
+  projectsCard,
+  renderProfileSelections(employee, { editable: false }),
+);
 
     const actions = node('div', undefined, 'actions');
     actions.append(button('Back to Employees', showDirectory));

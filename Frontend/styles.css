@@ -730,3 +730,182 @@ body:has(.dashboard-main) #dialog button {
   color: #202a39;
   overflow-wrap: anywhere;
 }
+.my-profile-card h3 {
+  margin: 0;
+  color: #202a39;
+  font-size: 1rem;
+}
+
+.profile-selection-editor {
+  display: grid;
+  gap: 12px;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 16px;
+  border: 1px solid #dfe4ea;
+  border-radius: 10px;
+}
+
+.profile-selection-editor legend {
+  padding: 0 6px;
+  font-weight: 700;
+}
+
+.profile-selection-editor select {
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 12px;
+  font: inherit;
+  background: #fff;
+  border: 1px solid #94a3b8;
+  border-radius: 8px;
+}
+
+.my-profile-card ul {
+  margin: 0;
+  padding-inline-start: 20px;
+}
+
+.profile-selection-editor li {
+  margin-block: 6px;
+}
+
+.profile-selection-editor li button {
+  margin-inline-start: 10px;
+}
+main.my-profile-page {
+  gap: 24px;
+}
+
+main.my-profile-page>.my-profile-card {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  max-width: none;
+  padding: clamp(20px, 4vw, 32px);
+  border: 1px solid #dfe4ea;
+  border-radius: 16px;
+  background: #fff;
+}
+
+.my-profile-card>h2 {
+  margin: 0 0 12px;
+}
+
+.my-profile-card>h3 {
+  margin: 0;
+}
+
+.my-profile-card> :is(p, ul)+h3 {
+  margin-top: 16px;
+}
+
+.my-profile-card>p {
+  margin: 0;
+  color: #475569;
+}
+
+.my-profile-card>.actions {
+  margin-top: 16px;
+}
+
+.my-profile-card>.profile-selection-editor+.profile-selection-editor {
+  margin-top: 12px;
+}
+:is(.my-profile-card, .employee-profile-card) .profile-selections-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.profile-selections-header h2 {
+  margin: 0;
+}
+
+.profile-selections-header .profile-edit-button {
+  background: #17263d;
+  border-color: #17263d;
+  color: #fff;
+  font-weight: 700;
+}
+
+.profile-selections-header .profile-edit-button:hover:not(:disabled) {
+  background: #263d5c;
+}
+
+.profile-selections-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  align-items: start;
+  gap: 16px;
+}
+
+.profile-skills-panel,
+.profile-training-panel {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid;
+  border-radius: 12px;
+}
+
+.profile-skills-panel {
+  background: #eff6ff;
+  border-color: #d7e6fa;
+}
+
+.profile-training-panel {
+  background: #fff8eb;
+  border-color: #f0dfbe;
+}
+
+:is(.my-profile-card, .employee-profile-card) .profile-selections-grid ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.profile-skills-panel ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.profile-skills-panel li {
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: #dbeafe;
+  color: #1e3a5f;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.profile-training-panel ul {
+  display: grid;
+  gap: 8px;
+}
+
+.profile-training-panel li {
+  position: relative;
+  padding: 8px 10px 8px 32px;
+  border-radius: 8px;
+  background: #fff;
+  overflow-wrap: anywhere;
+}
+
+.profile-training-panel li::before {
+  content: "✓" / "";
+  position: absolute;
+  inset-inline-start: 10px;
+  color: #79500f;
+  font-weight: 700;
+}
+
+.profile-selections-grid p {
+  margin: 0;
+  color: #475569;
+}
