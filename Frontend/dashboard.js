@@ -82,7 +82,7 @@ nav.append(button('My Profile', () => renderMyProfile(user, nav)), signOutButton
   const cards = node('div', undefined, 'cards');
   const metrics = manager
     ? [['Projects', user.projects.length], ['Employees', user.employeeCount]]
-    : [['Assigned projects', user.projects.length], ['Position', user.position], ['Profile', user.profileStatus]];
+    : [['Assigned projects', user.projects.length], ['Position', user.position]];
   for (const [name, value] of metrics) {
     const card = node('div', undefined, 'card');
     card.append(node('p', name), node('strong', value));
@@ -97,7 +97,7 @@ nav.append(button('My Profile', () => renderMyProfile(user, nav)), signOutButton
     renderCapacity(user, () => renderDashboard(user, onSignedOut, true));
   }),
 );
-  else actions.append(button('My projects', openProjects), button('My Profile', () => panelTitle.focus()));
+  else actions.append(button('My projects', openProjects), button('My Profile', () => renderMyProfile(user, nav)));
   main.append(actions);
 
   const section = node('section');
