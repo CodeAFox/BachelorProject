@@ -2,8 +2,10 @@ import { signIn } from './api.js';
 import { button, node, shell } from './ui.js';
 
 export function renderLogin(onSignedIn, notice = '', focus = false) {
-  const { main } = shell('Sign in', 'Sign in to continue', focus);
-  main.append(node('p', 'Welcome to Workspace', 'welcome'));
+ const { sidebar, main } = shell('Sign in', '', focus);
+
+sidebar.classList.add('login-sidebar');
+main.classList.add('login-main');
   if (notice) {
     const status = node('p', notice, 'notice');
     status.setAttribute('role', 'status');

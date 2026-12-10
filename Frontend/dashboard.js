@@ -7,11 +7,14 @@ import { renderMyProfile } from './MyProfile.js';
 export function renderDashboard(user, onSignedOut, focus = false) {
   const manager = user.role === 'manager';
   const { sidebar, main } = shell('Dashboard', manager ? 'Manager account' : 'Employee account', focus);
-  const showProjectsFor = (currentUser) => {
+  sidebar.classList.add('dashboard-sidebar');
+main.classList.add('dashboard-main');
+ const showProjectsFor = (currentUser) => {
   renderProjects(
     currentUser,
     () => renderDashboard(currentUser, onSignedOut, true),
     (updatedUser) => renderDashboard(updatedUser, onSignedOut, true),
+    buildProjectsNav,
   );
 };
 
@@ -19,8 +22,8 @@ const openProjects = () => showProjectsFor(user);
   const openAddProject = () => {
   renderAddProject(
     user,
-    updatedUser => renderDashboard(updatedUser, onSignedOut, true),
-    () => renderDashboard(user, onSignedOut, true)
+    (updatedUser) => renderDashboard(updatedUser, onSignedOut, true),
+    () => showProjectsFor(user),
   );
 };
   const nav = node('nav');
@@ -34,11 +37,11 @@ const openProjects = () => showProjectsFor(user);
     await signOut();
     onSignedOut();
   }), 'sign-out');
-  const openEmployees = (startOnAdd = false) => {
-  renderEmployees(user, {
+  const openEmployees = (startOnAdd = false, employeePageUser = user) => {
+  renderEmployees(employeePageUser, {
     dashboard: (currentUser) => renderDashboard(currentUser, onSignedOut, true),
     projects: showProjectsFor,
-    profile: coming('My Profile'),
+    profile: () => renderMyProfile(employeePageUser, nav),
     signOut: () => signOutButton.click(),
     availability: (currentUser) => {
       renderCapacity(currentUser, () => renderDashboard(currentUser, onSignedOut, true));
@@ -52,6 +55,28 @@ if (manager) {
 }
 
 nav.append(button('My Profile', () => renderMyProfile(user, nav)), signOutButton);
+ function buildProjectsNav(currentUser, onBack) {
+  const projectsNav = node('nav');
+  projectsNav.setAttribute('aria-label', 'Workspace');
+
+  const projectsButton = button('Projects', () => showProjectsFor(currentUser));
+  projectsButton.setAttribute('aria-current', 'page');
+
+  projectsNav.append(button('Dashboard', onBack), projectsButton);
+
+  if (currentUser.role === 'manager') {
+    projectsNav.append(
+      button('Employees', () => openEmployees(false, currentUser)),
+    );
+  }
+
+  projectsNav.append(
+    button('My Profile', () => renderMyProfile(currentUser, projectsNav)),
+    button('Sign out', () => signOutButton.click(), 'sign-out'),
+  );
+
+  return projectsNav;
+}
   sidebar.append(nav);
   main.append(node('p', 'Welcome, ' + user.name.split(' ')[0]));
   const cards = node('div', undefined, 'cards');
