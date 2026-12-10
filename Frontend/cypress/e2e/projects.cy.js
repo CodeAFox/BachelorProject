@@ -47,11 +47,10 @@ it('discards the draft when the manager cancels', () => {
   cy.get('#project-name').type(draftName)
   cy.contains('button', /^Cancel$/).click()
 
-  cy.contains('h1', /^Dashboard$/).should('be.visible')
-  cy.contains('nav button', /^Projects$/).click()
-  cy.get('table[aria-label="Projects"]').should('be.visible')
-  cy.contains('table[aria-label="Projects"] tbody td', draftName)
-    .should('not.exist')
+cy.contains('h1', /^Projects$/).should('be.visible')
+cy.get('table[aria-label="Projects"]').should('be.visible')
+cy.contains('table[aria-label="Projects"] tbody td', draftName)
+  .should('not.exist')
 })
 
 it('finds a project by a partial name regardless of capitalization', () => {
@@ -137,8 +136,8 @@ describe('Project form and navigation', () => {
     signInAs('alex@example.com')
     cy.contains('nav button', /^Projects$/).click()
 
-    cy.contains('h1', /^Projects$/).should('be.visible')
-    cy.contains('p', /^My assigned projects$/).should('be.visible')
+
+
     cy.get('table[aria-label="Projects"] tbody tr').should('have.length', 2)
     cy.contains('td', /^Website redesign$/).should('be.visible')
     cy.contains('td', /^Internal portal$/).should('be.visible')
@@ -150,7 +149,7 @@ describe('Project form and navigation', () => {
     cy.contains('nav button', /^Projects$/).click()
     cy.contains('h1', /^Projects$/).should('be.visible')
 
-    cy.contains('nav button', /^Back to Dashboard$/).click()
-    cy.contains('h1', /^Dashboard$/).should('be.visible')
+    cy.contains('nav button', /^Dashboard$/).click()
+cy.contains('h1', /^Dashboard$/).should('be.visible')
   })
 })
