@@ -130,9 +130,14 @@ describe('Employees page', () => {
     cy.contains('main p', 'Full name: Alex Morgan').should('be.visible')
     cy.contains('main p', 'Email: alex@example.com').should('be.visible')
     cy.contains('main p', 'Position: Developer').should('be.visible')
-    cy.contains('main li', /^Website redesign$/).should('be.visible')
-    cy.contains('main li', /^Internal portal$/).should('be.visible')
-    cy.contains('main li', /^Mobile app$/).should('not.exist')
+   cy.contains('.employee-profile-projects li > span:first-child', /^Website redesign$/)
+  .should('be.visible')
+
+cy.contains('.employee-profile-projects li > span:first-child', /^Internal portal$/)
+  .should('be.visible')
+
+cy.contains('.employee-profile-projects li > span:first-child', /^Mobile app$/)
+  .should('not.exist')
 
     cy.contains('button', /^Back to Employees$/).click()
     cy.contains('h1', /^Employees$/).should('be.visible')
