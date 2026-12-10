@@ -2,6 +2,8 @@ package Application.Database;
 
 import Application.Entities.Base.Employee;
 import Application.Entities.Base.Project;
+import Application.Entities.Base.Role;
+import Application.Entities.DTO.EmployeeAuthenticationDTO;
 import Application.Exception.NullSavedToDatabaseException;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
@@ -15,13 +17,21 @@ public class DatabaseManagerTest
   private DatabaseManager dbs;
   private Project testProject;
   private Employee testEmployee;
+  private EmployeeAuthenticationDTO testEmployeeDTO;
   @BeforeEach
   public void setUp()
   {
     dbs = new DatabaseManager();
 
+    // Ensure that no employee is in the database
+    while (!dbs.getEmployeeDAO().getAllEmployees().isEmpty())
+    {
+      dbs.getEmployeeDAO().deleteEmployee(0);
+    }
+
     testProject = new Project("Test", "This is a test project");
-    testEmployee = new Employee("Jane Doe", "test position", 30);
+    testEmployee = new Employee(1, "Jane Doe", "test position", 30, Role.EMPLOYEE);
+    testEmployeeDTO = new EmployeeAuthenticationDTO(testEmployee, "janedoe@gmail.com", "test");
   }
 
   // Tests for Project
@@ -161,14 +171,14 @@ public class DatabaseManagerTest
   public void addingEmployeeDoesNotThrowError()
   {
     Assertions.assertDoesNotThrow(()->
-        dbs.getEmployeeDAO().addEmployee(testEmployee));
+        dbs.getEmployeeDAO().addEmployee(testEmployeeDTO));
   }
 
   @Test
   public void addedEmployeeCanBeRetrieved()
   {
     // Arrange
-    dbs.getEmployeeDAO().addEmployee(testEmployee);
+    dbs.getEmployeeDAO().addEmployee(testEmployeeDTO);
 
     //Assert
     Assertions.assertEquals(new Employee(testEmployee), dbs.getEmployeeDAO().getEmployee(0));
@@ -191,9 +201,9 @@ public class DatabaseManagerTest
   public void gettingAllEmployeesReturnsAllEmployees()
   {
     // Arrange
-    dbs.getEmployeeDAO().addEmployee(testEmployee);
-    dbs.getEmployeeDAO().addEmployee(new Employee("John Doe", "Manager", 50.5f));
-    dbs.getEmployeeDAO().addEmployee(new Employee("Test Testington", "Receptionist", 25));
+    dbs.getEmployeeDAO().addEmployee(testEmployeeDTO);
+    dbs.getEmployeeDAO().addEmployee(new EmployeeAuthenticationDTO(new Employee(2, "John Doe", "Manager", 50.5f, Role.MANAGER), "johndoe@gmail.com", "password"));
+    dbs.getEmployeeDAO().addEmployee(new EmployeeAuthenticationDTO(new Employee(3, "Test Testington", "Receptionist", 25, Role.EMPLOYEE), "testtestington@gmail.con", "whyyyyyyy"));
 
     //Assert
     Assertions.assertEquals(3, dbs.getEmployeeDAO().getAllEmployees().size());
@@ -210,7 +220,7 @@ public class DatabaseManagerTest
   public void canDeleteAddedEmployee()
   {
     // Arrange
-    dbs.getEmployeeDAO().addEmployee(testEmployee);
+    dbs.getEmployeeDAO().addEmployee(testEmployeeDTO);
     Assertions.assertEquals(1, dbs.getEmployeeDAO().getAllEmployees().size());
 
     // Act
@@ -231,7 +241,7 @@ public class DatabaseManagerTest
   public void editingEmployeeEditsIt()
   {
     // Arrange
-    dbs.getEmployeeDAO().addEmployee(new Employee("test", "temp position", 4.5f));
+    dbs.getEmployeeDAO().addEmployee(new EmployeeAuthenticationDTO(new Employee(1, "test", "temp position", 4.5f, Role.EMPLOYEE), "test@gmail.com", "testword"));
 
     // Act
     dbs.getEmployeeDAO().editEmployee(0, testEmployee);

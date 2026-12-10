@@ -2,27 +2,45 @@ package Application.Database.InMemory;
 
 import Application.Database.Interface.IEmployeeDAO;
 import Application.Entities.Base.Employee;
+import Application.Entities.Base.Role;
+import Application.Entities.DTO.EmployeeAuthenticationDTO;
 import Application.Exception.NullSavedToDatabaseException;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public class InMemoryEmployeeDAO implements IEmployeeDAO
 {
-  private ArrayList<Employee> employees = new ArrayList<>();
+  private ArrayList<EmployeeAuthenticationDTO> employees = new ArrayList<>();
+  public static InMemoryEmployeeDAO instance;
+
+  private InMemoryEmployeeDAO()
+  {
+    employees.add(new EmployeeAuthenticationDTO(new Employee(1, "Jane Doe", "Software Engineer", 30.5f, Role.MANAGER), "janedoe@gmail.com", "$2a$10$doC8diJDjzfT37uz73luSu6C1Fi4/QrI2ER69zwSGGc5O.wgf6FLW"));
+  }
+  public static synchronized InMemoryEmployeeDAO getInstance()
+  {
+    if(instance == null)
+    {
+      instance = new InMemoryEmployeeDAO();
+    }
+    return instance;
+  }
 
   /**
    * In memory implementation of add employee. Adds an {@link Employee} to the {@link ArrayList}
    * @param employee The {@link Employee} to be saved
    * @throws NullSavedToDatabaseException thrown if a null entity is attempted to be saved to the database
    */
-  @Override public void addEmployee(Employee employee)
+  @Override public void addEmployee(EmployeeAuthenticationDTO employee)
       throws NullSavedToDatabaseException
   {
     if(employee == null)
     {
       throw new NullSavedToDatabaseException("Employee");
     }
+
     employees.add(employee);
   }
 
@@ -33,7 +51,7 @@ public class InMemoryEmployeeDAO implements IEmployeeDAO
    */
   public Employee getEmployee(int id)
   {
-    return employees.get(id);
+    return employees.get(id).getEmployee();
   }
 
   /**
@@ -42,7 +60,8 @@ public class InMemoryEmployeeDAO implements IEmployeeDAO
    */
   @Override public List<Employee> getAllEmployees()
   {
-    return new ArrayList<>(employees);
+    return new ArrayList<>(employees.stream().map(
+        EmployeeAuthenticationDTO::getEmployee).toList());
   }
 
   /**
@@ -62,6 +81,15 @@ public class InMemoryEmployeeDAO implements IEmployeeDAO
    */
   @Override public Employee editEmployee(int id, Employee employee)
   {
-    return employees.set(id, employee);
+    EmployeeAuthenticationDTO temp = employees.get(id);
+    temp.setEmployee(employee);
+    employees.set(id, temp);
+
+    return employees.get(id).getEmployee();
+  }
+
+  @Override public EmployeeAuthenticationDTO getEmployeeByEmail(String email)
+  {
+    return employees.stream().filter(employee -> employee.getEmail().equals(email)).findFirst().orElse(null);
   }
 }

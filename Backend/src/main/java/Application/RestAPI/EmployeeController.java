@@ -18,15 +18,15 @@ public class EmployeeController
     manager = new Manager();
   }
 
-  /**
-   * REST API endpoint for adding an {@link Employee} to the database
-   * @param employee The {@link Employee} to be added
-   */
-  @PostMapping("/employees")
-  public void addEmployee(@RequestBody Employee employee)
-  {
-    manager.getEmployeeManager().addEmployee(employee);
-  }
+//  /**
+//   * REST API endpoint for adding an {@link Employee} to the database
+//   * @param employee The {@link Employee} to be added
+//   */
+//  @PostMapping("/employees")
+//  public void addEmployee(@RequestBody Employee employee)
+//  {
+//    manager.getEmployeeManager().addEmployee(employee);
+//  }
 
   /**
    * REST API endpoint for retrieving an {@link Employee}
