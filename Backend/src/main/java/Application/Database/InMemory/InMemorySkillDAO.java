@@ -121,4 +121,15 @@ public class InMemorySkillDAO implements ISkillDAO
       }
     }
   }
+
+  /**
+   * In memory implementation for deleting all relating {@link Skill} of an {@link Employee}
+   * @param employeeId The ID of the {@link Employee}
+   */
+  @Override public void deleteAllSkillsForEmployee(int employeeId)
+  {
+    employees.stream().filter(employee -> employee.getEmployee().getId() == employeeId)
+        .findFirst().orElseThrow()
+        .setSkills(List.of());
+  }
 }

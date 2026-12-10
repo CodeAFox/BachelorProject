@@ -40,4 +40,9 @@ public interface ISkillDAO
    * @param skillId The ID of the {@link Skill}
    */
   void deleteSkillForEmployee(int employeeId, int skillId);
+  /**
+   * Interface method for deleting all {@link Skill} for an {@link Employee}
+   * @param employeeId The ID of the {@link Employee}
+   */
+  void deleteAllSkillsForEmployee(int employeeId);
 }
