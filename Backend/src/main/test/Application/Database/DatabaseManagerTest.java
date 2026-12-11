@@ -33,7 +33,7 @@ public class DatabaseManagerTest
     InMemorySkillDAO.getInstance().resetDatabase();
 
     testProject = new Project("Test", "This is a test project");
-    testEmployee = new Employee(1, "Jane Doe", "test position", 30, Role.EMPLOYEE);
+    testEmployee = new Employee(1, "janedoe@gmail.com", "Jane Doe", "test position", 30, Role.EMPLOYEE);
     testEmployeeDTO = new EmployeeAuthenticationDTO(testEmployee, "janedoe@gmail.com", "test");
     testSkill = new Skill(1, "Database management", SkillLevel.LOW);
   }
@@ -206,8 +206,8 @@ public class DatabaseManagerTest
   {
     // Arrange
     dbs.getEmployeeDAO().addEmployee(testEmployeeDTO);
-    dbs.getEmployeeDAO().addEmployee(new EmployeeAuthenticationDTO(new Employee(2, "John Doe", "Manager", 50.5f, Role.MANAGER), "johndoe@gmail.com", "password"));
-    dbs.getEmployeeDAO().addEmployee(new EmployeeAuthenticationDTO(new Employee(3, "Test Testington", "Receptionist", 25, Role.EMPLOYEE), "testtestington@gmail.con", "whyyyyyyy"));
+    dbs.getEmployeeDAO().addEmployee(new EmployeeAuthenticationDTO(new Employee(2, "johndoe@gmail.com", "John Doe", "Manager", 50.5f, Role.MANAGER), "johndoe@gmail.com", "password"));
+    dbs.getEmployeeDAO().addEmployee(new EmployeeAuthenticationDTO(new Employee(3, "testtestington@gmail.con", "Test Testington", "Receptionist", 25, Role.EMPLOYEE), "testtestington@gmail.con", "whyyyyyyy"));
 
     //Assert
     Assertions.assertEquals(3, dbs.getEmployeeDAO().getAllEmployees().size());
@@ -245,7 +245,7 @@ public class DatabaseManagerTest
   public void editingEmployeeEditsIt()
   {
     // Arrange
-    dbs.getEmployeeDAO().addEmployee(new EmployeeAuthenticationDTO(new Employee(1, "test", "temp position", 4.5f, Role.EMPLOYEE), "test@gmail.com", "testword"));
+    dbs.getEmployeeDAO().addEmployee(new EmployeeAuthenticationDTO(new Employee(1, "test@gmail.com", "test", "temp position", 4.5f, Role.EMPLOYEE), "test@gmail.com", "testword"));
 
     // Act
     dbs.getEmployeeDAO().editEmployee(0, testEmployee);
@@ -310,13 +310,13 @@ public class DatabaseManagerTest
   public void deletingSkillGetsRidOfIt()
   {
     // Arrange
-    dbs.getSkillDAO().addSkillToEmployee(3, testSkill);
-    Assertions.assertEquals(1, dbs.getSkillDAO().getAllSkillsForEmployee(3).size());
+    dbs.getSkillDAO().addSkillToEmployee(2, testSkill);
+    Assertions.assertEquals(1, dbs.getSkillDAO().getAllSkillsForEmployee(2).size());
 
     // Act
-    dbs.getSkillDAO().deleteSkillForEmployee(3, 1);
+    dbs.getSkillDAO().deleteSkillForEmployee(2, 1);
 
     // Assert
-    Assertions.assertEquals(0, dbs.getSkillDAO().getAllSkillsForEmployee(3).size());
+    Assertions.assertEquals(0, dbs.getSkillDAO().getAllSkillsForEmployee(2).size());
   }
 }

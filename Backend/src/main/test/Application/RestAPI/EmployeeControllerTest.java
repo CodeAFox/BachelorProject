@@ -1,5 +1,6 @@
 package Application.RestAPI;
 
+import Application.Database.InMemory.InMemoryEmployeeDAO;
 import Application.Entities.Base.Employee;
 import Application.Entities.Base.Role;
 import Application.Entities.DTO.EmployeeAuthenticationDTO;
@@ -23,13 +24,10 @@ public class EmployeeControllerTest
   {
     manager = new Manager();
 
-    while (!manager.getEmployeeManager().getAllEmployees(Optional.empty(), Optional.empty()).isEmpty())
-    {
-      manager.getEmployeeManager().deleteEmployee(0);
-    }
+    InMemoryEmployeeDAO.getInstance().resetDatabase();
 
     employeeController = new EmployeeController();
-    testEmployee = new Employee(1, "Jane Doe", "Test position", 30.5f, Role.EMPLOYEE);
+    testEmployee = new Employee(1, "janedoe@gmail.com", "Jane Doe", "Test position", 30.5f, Role.EMPLOYEE);
     testEmployeeDTO = new EmployeeAuthenticationDTO(testEmployee, "janedoe@gmail.com", "test");
   }
 
@@ -87,7 +85,7 @@ public class EmployeeControllerTest
   public void editEmployeeCanBeCalled()
   {
     // Arrange
-    manager.getEmployeeManager().addEmployee(new EmployeeAuthenticationDTO(new Employee(1, "test", "temp position", 34, Role.EMPLOYEE), "test@gmil.com", "password"));
+    manager.getEmployeeManager().addEmployee(new EmployeeAuthenticationDTO(new Employee(1, "test@gmil.com", "test", "temp position", 34, Role.EMPLOYEE), "test@gmil.com", "password"));
 
     // Assert
     Assertions.assertDoesNotThrow(()->
