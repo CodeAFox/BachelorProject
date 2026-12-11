@@ -17,18 +17,18 @@ public class InMemoryTrainingDAO implements ITrainingDAO
 
   private InMemoryTrainingDAO()
   {
-    employees.add(new EmployeeSkillAndTraining(new Employee(1, "janedoe@gmail.com", "Jane Doe", "Receptionist", 30.5f, Role.EMPLOYEE), new ArrayList<>(), new ArrayList<>()));
-    employees.add(new EmployeeSkillAndTraining(new Employee(2, "johndoe@gmail.com", "John Doe", "Engineer", 40.5f, Role.EMPLOYEE), new ArrayList<>(), new ArrayList<>()));
-    employees.add(new EmployeeSkillAndTraining(new Employee(3, "marysue@gmail.com", "Mary Sue", "Manager", 100f, Role.MANAGER), new ArrayList<>(), new ArrayList<>()));
+    employees.add(new EmployeeSkillAndTraining(new Employee(0, "janedoe@gmail.com", "Jane Doe", "Receptionist", 30.5f, Role.EMPLOYEE), new ArrayList<>(), new ArrayList<>()));
+    employees.add(new EmployeeSkillAndTraining(new Employee(1, "johndoe@gmail.com", "John Doe", "Engineer", 40.5f, Role.EMPLOYEE), new ArrayList<>(), new ArrayList<>()));
+    employees.add(new EmployeeSkillAndTraining(new Employee(2, "marysue@gmail.com", "Mary Sue", "Manager", 100f, Role.MANAGER), new ArrayList<>(), new ArrayList<>()));
   }
 
   public void resetDatabase()
   {
     employees = new ArrayList<>();
 
-    employees.add(new EmployeeSkillAndTraining(new Employee(1, "janedoe@gmail.com", "Jane Doe", "Receptionist", 30.5f, Role.EMPLOYEE), new ArrayList<>(), new ArrayList<>()));
-    employees.add(new EmployeeSkillAndTraining(new Employee(2, "johndoe@gmail.com", "John Doe", "Engineer", 40.5f, Role.EMPLOYEE), new ArrayList<>(), new ArrayList<>()));
-    employees.add(new EmployeeSkillAndTraining(new Employee(3, "marysue@gmail.com", "Mary Sue", "Manager", 100f, Role.MANAGER), new ArrayList<>(), new ArrayList<>()));
+    employees.add(new EmployeeSkillAndTraining(new Employee(0, "janedoe@gmail.com", "Jane Doe", "Receptionist", 30.5f, Role.EMPLOYEE), new ArrayList<>(), new ArrayList<>()));
+    employees.add(new EmployeeSkillAndTraining(new Employee(1, "johndoe@gmail.com", "John Doe", "Engineer", 40.5f, Role.EMPLOYEE), new ArrayList<>(), new ArrayList<>()));
+    employees.add(new EmployeeSkillAndTraining(new Employee(2, "marysue@gmail.com", "Mary Sue", "Manager", 100f, Role.MANAGER), new ArrayList<>(), new ArrayList<>()));
   }
 
   public synchronized static InMemoryTrainingDAO getInstance()
@@ -74,9 +74,9 @@ public class InMemoryTrainingDAO implements ITrainingDAO
    */
   @Override public List<Training> getAllTrainingForEmployee(int employeeId)
   {
-    return employees.stream().filter(employee -> employee.getEmployee().getId() == employeeId)
-        .findFirst().orElseThrow()
-        .getTraining();
+    EmployeeSkillAndTraining emp = employees.stream().filter(employee -> employee.getEmployee().getId() == employeeId)
+        .findFirst().orElse(null);
+    return emp != null ? emp.getTraining() : List.of();
   }
 
   /**

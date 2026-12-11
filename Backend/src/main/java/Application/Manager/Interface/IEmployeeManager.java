@@ -2,6 +2,7 @@ package Application.Manager.Interface;
 
 import Application.Entities.Base.Employee;
 import Application.Entities.Base.Skill;
+import Application.Entities.Base.Training;
 import Application.Entities.DTO.EmployeeAuthenticationDTO;
 import Application.Entities.DTO.EmployeeSkillAndTraining;
 import Application.Exception.NullSavedToDatabaseException;
@@ -51,4 +52,19 @@ public interface IEmployeeManager
    * @return The updated {@link EmployeeSkillAndTraining}
    */
   EmployeeSkillAndTraining editSkillForEmployee(int employeeId, int skillId, Skill skill);
+  /**
+   * Interface method for deleting a {@link Skill} from an {@link Employee}
+   * @param employeeId The ID of the {@link Employee}
+   * @param skillId The ID of the {@link Skill}
+   */
+  void deleteSkillForEmployee(int employeeId, int skillId);
+  /**
+   * Interface method for deleting a {@link Application.Entities.Base.Training} from an {@link Employee}
+   * @param employeeId The ID of the {@link Employee}
+   * @param trainingId The ID of the {@link Application.Entities.Base.Training}
+   */
+  void deleteTrainingForEmployee(int employeeId, int trainingId);
+
+  void addSkillForEmployee(int employeeId, Skill skill);
+  void addTrainingForEmployee(int employeeId, Training training);
 }

@@ -3,6 +3,7 @@ package Application.Manager;
 import Application.Database.DatabaseManager;
 import Application.Entities.Base.Employee;
 import Application.Entities.Base.Skill;
+import Application.Entities.Base.Training;
 import Application.Entities.DTO.EmployeeAuthenticationDTO;
 import Application.Entities.DTO.EmployeeSkillAndTraining;
 import Application.Manager.Interface.IEmployeeManager;
@@ -44,6 +45,7 @@ public class EmployeeManager implements IEmployeeManager
 
     employee.setEmployee(dbs.getEmployeeDAO().getEmployee(id));
     employee.setSkills(dbs.getSkillDAO().getAllSkillsForEmployee(id));
+    employee.setTraining(dbs.getTrainingDAO().getAllTrainingForEmployee(id));
 
     return employee;
   }
@@ -74,6 +76,8 @@ public class EmployeeManager implements IEmployeeManager
   @Override public void deleteEmployee(int id)
   {
     dbs.getSkillDAO().deleteAllSkillsForEmployee(id);
+    dbs.getTrainingDAO().deleteAllTrainingForEmployee(id);
+
     dbs.getEmployeeDAO().deleteEmployee(id);
   }
 
@@ -103,6 +107,28 @@ public class EmployeeManager implements IEmployeeManager
     return new EmployeeSkillAndTraining(dbs.getEmployeeDAO().getEmployee(employeeId),
         dbs.getSkillDAO().getAllSkillsForEmployee(employeeId),
         dbs.getTrainingDAO().getAllTrainingForEmployee(employeeId));
+  }
+
+  @Override public void deleteSkillForEmployee(int employeeId, int skillId)
+  {
+    dbs.getSkillDAO().deleteSkillForEmployee(employeeId, skillId);
+  }
+
+  @Override public void deleteTrainingForEmployee(int employeeId,
+      int trainingId)
+  {
+    dbs.getTrainingDAO().deleteTrainingForEmployee(employeeId, trainingId);
+  }
+
+  @Override public void addSkillForEmployee(int employeeId, Skill skill)
+  {
+    dbs.getSkillDAO().addSkillToEmployee(employeeId, skill);
+  }
+
+  @Override public void addTrainingForEmployee(int employeeId,
+      Training training)
+  {
+    dbs.getTrainingDAO().addTrainingToEmployee(employeeId, training);
   }
 
   /**

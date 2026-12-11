@@ -2,6 +2,7 @@ package Application.RestAPI;
 
 import Application.Entities.Base.Employee;
 import Application.Entities.Base.Skill;
+import Application.Entities.Base.Training;
 import Application.Entities.DTO.EmployeeSkillAndTraining;
 import Application.Manager.EmployeeManager;
 import Application.Manager.Manager;
@@ -79,4 +80,28 @@ public class EmployeeController
     return manager.getEmployeeManager().editSkillForEmployee(employeeId, skillId, skill);
   }
 
+  @DeleteMapping("employees/{employeeId}/skills/{skillId}")
+  public void deleteSkillForEmployee(@PathVariable int employeeId, @PathVariable int skillId)
+  {
+    manager.getEmployeeManager().deleteSkillForEmployee(employeeId, skillId);
+  }
+
+  @DeleteMapping("employees/{employeeId}/training/{trainingId}")
+  public void deleteTrainingForEmployee(@PathVariable int employeeId, @PathVariable int trainingId)
+  {
+    manager.getEmployeeManager().deleteTrainingForEmployee(employeeId, trainingId);
+  }
+
+  @PostMapping("employee/{employeeId}/skills")
+  public void addSkillToEmployee(@PathVariable int employeeId, @RequestBody Skill skill)
+  {
+    manager.getEmployeeManager().addSkillForEmployee(employeeId, skill);
+  }
+
+  @PostMapping("employee/{employeeId}/training")
+  public void addTrainingToEmployee(@PathVariable int employeeId, @RequestBody
+      Training training)
+  {
+    manager.getEmployeeManager().addTrainingForEmployee(employeeId, training);
+  }
 }
