@@ -1,0 +1,442 @@
+import { button, message, node, shell } from "./ui.js";
+import { getEmployees } from './employees.js';
+import { saveDemoProjects } from './api.js';
+
+
+export function renderProjects(user, onBack, onUpdate) {
+  const isManager = user.role === "manager";
+  const account = isManager ? "Manager account" : "Employee account";
+  const { sidebar, main } = shell("Projects", account, true);
+
+  const nav = node("nav");
+  nav.setAttribute("aria-label", "Workspace");
+  nav.append(button("Back to Dashboard", onBack));
+  sidebar.append(nav);
+
+  if (isManager && onUpdate) {
+  const actions = node('div', undefined, 'actions');
+
+  actions.append(button('+ Add project', () => {
+    renderAddProject(
+      user,
+      (updatedUser) => renderProjects(
+        updatedUser,
+        () => onUpdate(updatedUser),
+        onUpdate,
+      ),
+      () => renderProjects(user, onBack, onUpdate),
+    );
+  }));
+
+  main.append(actions);
+}
+
+  const searchLabel = node("label", "Search projects");
+  const search = node("input");
+  search.type = "search";
+  search.id = "project-search";
+  search.placeholder = "Enter a project name";
+  searchLabel.htmlFor = search.id;
+  main.append(searchLabel, search);
+
+  const results = node("section");
+  results.setAttribute("aria-label", "Project results");
+  main.append(results);
+
+  function showProjects() {
+    const query = search.value.trim().toLowerCase();
+    const matchingProjects = user.projects.filter((project) =>
+      project.name.toLowerCase().includes(query),
+    );
+
+    results.replaceChildren();
+
+    if (matchingProjects.length === 0) {
+      const text = query
+        ? "No projects match your search."
+        : "No projects to show.";
+      results.append(node("p", text));
+      return;
+    }
+
+    const wrapper = node("div", undefined, "table-wrap");
+    const table = node("table");
+    table.setAttribute("aria-label", "Projects");
+
+    const header = table.createTHead().insertRow();
+    const columns = [
+      "Project",
+      isManager ? "Assigned employees" : "Description",
+      "Action",
+    ];
+
+    for (const column of columns) {
+      const heading = node("th", column);
+      heading.scope = "col";
+      header.append(heading);
+    }
+
+    const body = table.createTBody();
+
+    for (const project of matchingProjects) {
+      const row = body.insertRow();
+      const summary = isManager
+        ? project.assignedEmployees
+        : project.description;
+
+      row.append(node("td", project.name), node("td", summary || "—"));
+
+      const details = button("View details", () => {
+        message(
+          project.name,
+          project.description || "No description available.",
+        );
+      });
+      details.setAttribute("aria-label", `View details for ${project.name}`);
+      const actionCell = row.insertCell();
+actionCell.append(details);
+
+if (isManager && onUpdate) {
+  const projectIndex = user.projects.indexOf(project);
+
+  const edit = button('Edit', () => {
+    renderAddProject(
+      user,
+      (updatedUser) => {
+        renderProjects(
+          updatedUser,
+          () => onUpdate(updatedUser),
+          onUpdate,
+        );
+      },
+      () => renderProjects(user, onBack, onUpdate),
+      projectIndex,
+    );
+  });
+
+  edit.setAttribute('aria-label', `Edit ${project.name}`);
+  actionCell.append(edit);
+}
+    }
+
+    wrapper.append(table);
+    results.append(wrapper);
+  }
+
+  search.addEventListener("input", showProjects);
+  showProjects();
+}
+export function renderAddProject(user, onSave, onCancel, projectIndex) {
+  const existingProject = user.projects[projectIndex];
+  const title = existingProject ? 'Edit project' : 'Add project';
+  const { sidebar, main } = shell(title, 'Manager account', true);
+
+  const nav = node('nav');
+  nav.setAttribute('aria-label', 'Workspace');
+  nav.append(button('Back to Dashboard', onCancel));
+  sidebar.append(nav);
+
+  const form = node('form');
+
+  const nameInput = node('input');
+  nameInput.id = 'project-name';
+  nameInput.type = 'text';
+  nameInput.required = true;
+
+  const nameLabel = node('label', 'Project name');
+  nameLabel.htmlFor = nameInput.id;
+
+  const descriptionInput = node('textarea');
+  descriptionInput.id = 'project-description';
+  descriptionInput.rows = 4;
+  nameInput.value = existingProject?.name ?? '';
+  descriptionInput.value = existingProject?.description ?? '';
+
+  const descriptionLabel = node('label', 'Description (optional)');
+  descriptionLabel.htmlFor = descriptionInput.id;
+
+  const error = node('p', '', 'error');
+  error.setAttribute('role', 'alert');
+  error.hidden = true;
+
+  const savedAssignments = existingProject?.assignedEmployees ?? '';
+let assignedEmployees = savedAssignments === 'Unassigned'
+  ? []
+  : savedAssignments.split(',')
+      .map((name) => name.trim())
+      .filter(Boolean)
+      .map(employeeFullName);
+
+const draftPercentages = new Map(
+  (existingProject?.allocations ?? []).map(
+    ({ employee, percent }) => [employee, String(percent)],
+  ),
+);
+
+const allocationFields = new Map();
+const assignedLabel = node('h2', 'Assigned employees');
+const assignedSummary = node('p');
+const allocationSection = node('div');
+
+function showAllocationFields() {
+  assignedSummary.textContent =
+    assignedEmployees.join(', ') || 'No employees selected';
+
+  allocationSection.replaceChildren();
+  allocationFields.clear();
+
+  for (const employee of assignedEmployees) {
+    const remaining = 100 - allocatedPercent(
+      user.projects,
+      employee,
+      existingProject,
+    );
+
+    const input = node('input');
+    input.type = 'number';
+    input.min = '0';
+    input.max = String(Math.max(0, remaining));
+    input.step = '1';
+    input.required = true;
+    input.value = draftPercentages.get(employee) ?? '0';
+
+    input.addEventListener('input', () => {
+      draftPercentages.set(employee, input.value);
+    });
+
+    const label = node(
+      'label',
+      `Allocation (%) for ${employee} · ${Math.max(0, remaining)}% available for this project`,
+    );
+
+    label.append(input);
+    allocationSection.append(label);
+    allocationFields.set(employee, input);
+  }
+}
+
+const chooseEmployees = button('Choose employees', () => {
+  renderEmployeePicker(main, assignedEmployees, getEmployees(user), (selection) => {
+    assignedEmployees = selection;
+    showAllocationFields();
+  });
+});
+
+showAllocationFields();
+
+  const save = button(existingProject ? 'Save changes' : 'Save project');
+  save.type = 'submit';
+
+  const actions = node('div', undefined, 'actions');
+  actions.append(save, button('Cancel', onCancel));
+
+ form.append(
+  nameLabel,
+  nameInput,
+  descriptionLabel,
+  descriptionInput,
+  assignedLabel,
+  assignedSummary,
+   chooseEmployees,
+  allocationSection,
+  node('p', 'If nobody is selected, the manager is assigned automatically.'),
+  error,
+  actions,
+);
+  main.append(form);
+
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+
+    const name = nameInput.value.trim();
+
+    if (!name) {
+      error.textContent = 'Enter a project name.';
+      error.hidden = false;
+      nameInput.focus();
+      return;
+    }
+   const allocations = [...allocationFields].map(([employee, input]) => ({
+  employee,
+  percent: input.valueAsNumber,
+}));
+
+if (allocations.length === 0) {
+  allocations.push({ employee: user.name, percent: 0 });
+}
+   const updatedProject = {
+  ...existingProject,
+  name,
+     description: descriptionInput.value.trim(),
+    allocations,
+    assignedEmployees: assignedEmployees.length
+    ? assignedEmployees.join(', ')
+    : user.name,
+};
+
+const projects = [...user.projects];
+if (existingProject) {
+  projects[projectIndex] = updatedProject;
+} else {
+  projects.push(updatedProject);
+}
+saveDemoProjects(projects);
+onSave({ ...user, projects });
+  });
+}
+
+const demoEmployees = [
+  { name: 'Alex Morgan', position: 'Developer' },
+  { name: 'Jamie Lee', position: 'Designer' },
+  { name: 'Sam Taylor', position: 'Developer' },
+];
+
+function renderEmployeePicker(main, assignedEmployees, roster, onConfirm) {
+  const projectForm = [...main.childNodes];
+  const selection = new Set(assignedEmployees);
+  const employees = [...roster];
+
+for (const name of assignedEmployees) {
+  const fullName = demoEmployees.find(
+    (employee) => employee.name.split(' ')[0] === name,
+  )?.name;
+
+  if (fullName) {
+    selection.delete(name);
+    selection.add(fullName);
+  } else if (!employees.some((employee) => employee.name === name)) {
+    employees.push({ name, position: '—' });
+  }
+}
+  const title = node('h1', 'Choose employees');
+  title.tabIndex = -1;
+
+  const search = node('input');
+  search.type = 'search';
+  search.id = 'employee-picker-search';
+
+  const searchLabel = node('label', 'Search employees');
+  searchLabel.htmlFor = search.id;
+
+  const table = node('table');
+  table.setAttribute('aria-label', 'Employees to assign');
+
+  const header = table.createTHead().insertRow();
+  for (const column of ['Select', 'Employee', 'Position']) {
+    const heading = node('th', column);
+    heading.scope = 'col';
+    header.append(heading);
+  }
+
+  const body = table.createTBody();
+  const wrapper = node('div', undefined, 'table-wrap');
+  wrapper.append(table);
+
+  function showEmployees() {
+  const query = search.value.trim().toLowerCase();
+  const matches = employees.filter(({ name }) =>
+    name.toLowerCase().includes(query),
+  );
+
+    body.replaceChildren();
+
+    for (const { name, position } of matches) {
+      const row = body.insertRow();
+      const checkbox = node('input');
+      checkbox.type = 'checkbox';
+      checkbox.checked = selection.has(name);
+      checkbox.setAttribute('aria-label', `Select ${name}`);
+
+      checkbox.addEventListener('change', () => {
+        if (checkbox.checked) selection.add(name);
+        else selection.delete(name);
+      });
+
+      row.insertCell().append(checkbox);
+      row.append(node('td', name), node('td', position));
+    }
+
+    if (matches.length === 0) {
+      const cell = body.insertRow().insertCell();
+      cell.colSpan = 3;
+      cell.textContent = 'No employees match your search.';
+    }
+  }
+
+  function returnToForm() {
+    main.replaceChildren(...projectForm);
+    main.querySelector('h1')?.focus();
+  }
+
+  const actions = node('div', undefined, 'actions');
+  actions.append(
+    button('Confirm selection', () => {
+      onConfirm([...selection]);
+      returnToForm();
+    }),
+    button('Cancel', returnToForm),
+  );
+
+  search.addEventListener('input', showEmployees);
+  main.replaceChildren(title, searchLabel, search, wrapper, actions);
+  showEmployees();
+  title.focus();
+}
+function allocatedPercent(projects, employee, excludedProject) {
+  return projects.reduce((total, project) => {
+    if (project === excludedProject) return total;
+
+    return total + (project.allocations ?? [])
+      .filter((allocation) => allocation.employee === employee)
+      .reduce((sum, allocation) => sum + allocation.percent, 0);
+  }, 0);
+}
+
+function employeeFullName(name) {
+  return demoEmployees.find(
+    (employee) => employee.name.split(' ')[0] === name,
+  )?.name ?? name;
+}
+export function renderCapacity(user, onBack) {
+  const { sidebar, main } = shell(
+    'Employee availability',
+    'Manager account',
+    true,
+  );
+
+  const nav = node('nav');
+  nav.setAttribute('aria-label', 'Workspace');
+  nav.append(button('Back to Dashboard', onBack));
+  sidebar.append(nav);
+
+  const table = node('table');
+  table.setAttribute('aria-label', 'Employee capacity');
+
+  const header = table.createTHead().insertRow();
+  for (const title of ['Employee', 'Allocated', 'Remaining']) {
+    const heading = node('th', title);
+    heading.scope = 'col';
+    header.append(heading);
+  }
+
+  const employees = new Set(getEmployees(user).map(({ name }) => name));
+  for (const project of user.projects) {
+    for (const { employee } of project.allocations ?? []) {
+      employees.add(employee);
+    }
+  }
+
+  const body = table.createTBody();
+  for (const employee of employees) {
+    const allocated = allocatedPercent(user.projects, employee);
+    body.insertRow().append(
+      node('td', employee),
+      node('td', `${allocated}%`),
+      node('td', `${100 - allocated}%`),
+    );
+  }
+
+  const wrapper = node('div', undefined, 'table-wrap');
+  wrapper.append(table);
+  main.append(wrapper);
+}
