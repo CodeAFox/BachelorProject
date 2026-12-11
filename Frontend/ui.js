@@ -33,7 +33,11 @@ export function message(title, body, confirm) {
 
 export function shell(title, account, focus = false) {
   const sidebar = node('aside');
-  sidebar.append(node('p', 'WORKSPACE', 'brand'), node('p', account, 'account'));
+  sidebar.append(node('p', 'Workspace', 'brand'));
+
+if (account) {
+  sidebar.append(node('p', account, 'account'));
+}
   const main = node('main');
   const h1 = node('h1', title);
   h1.tabIndex = -1;
