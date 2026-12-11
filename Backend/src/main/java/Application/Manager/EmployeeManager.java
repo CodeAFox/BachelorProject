@@ -60,7 +60,8 @@ public class EmployeeManager implements IEmployeeManager
         .map(employee ->
             new EmployeeSkillAndTraining(
                 employee,
-                dbs.getSkillDAO().getAllSkillsForEmployee(employee.getId())
+                dbs.getSkillDAO().getAllSkillsForEmployee(employee.getId()),
+                dbs.getTrainingDAO().getAllTrainingForEmployee(employee.getId())
             )).toList();
 
     return applyFilters(employees, nameFilter, positionFilter);
@@ -99,7 +100,9 @@ public class EmployeeManager implements IEmployeeManager
   {
     dbs.getSkillDAO().editSkillForEmployee(employeeId, skillId, skill);
 
-    return new EmployeeSkillAndTraining(dbs.getEmployeeDAO().getEmployee(employeeId), dbs.getSkillDAO().getAllSkillsForEmployee(employeeId));
+    return new EmployeeSkillAndTraining(dbs.getEmployeeDAO().getEmployee(employeeId),
+        dbs.getSkillDAO().getAllSkillsForEmployee(employeeId),
+        dbs.getTrainingDAO().getAllTrainingForEmployee(employeeId));
   }
 
   /**
