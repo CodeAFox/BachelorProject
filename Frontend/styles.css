@@ -107,3 +107,98 @@ dialog::backdrop { background: #0006; }
 table[aria-label="Projects"] td button+button {
   margin-inline-start: 16px;
 }
+
+.employee-position-filter {
+  min-width: 154px;
+  min-height: 40px;
+  padding: 8px 12px;
+  font: inherit;
+  color: inherit;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+
+.employee-password-field {
+  display: grid;
+  gap: 6px;
+  max-width: 720px;
+}
+
+.password-input-wrap {
+  position: relative;
+}
+
+.password-input-wrap input {
+  width: 100%;
+  padding-inline-end: 48px;
+}
+
+.password-input-wrap input::-ms-reveal {
+  display: none;
+}
+
+.password-input-wrap .password-toggle {
+  position: absolute;
+  inset-inline-end: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.password-eye-slash {
+  display: none;
+}
+
+.password-toggle.is-revealed .password-eye-slash {
+  display: inline;
+}
+
+.employee-profile-card {
+  padding: clamp(16px, 3vw, 24px);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.employee-profile-details {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: 20px;
+}
+
+.employee-profile-details p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.employee-profile-details strong {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 0.875rem;
+}
+
+.employee-profile-card h2 {
+  margin: 0 0 12px;
+}
+
+.employee-profile-projects {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.employee-profile-projects li {
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: var(--muted);
+}

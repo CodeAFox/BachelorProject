@@ -1,4 +1,7 @@
 import { button, message, node, shell } from "./ui.js";
+import { getEmployees } from './employees.js';
+import { saveDemoProjects } from './api.js';
+
 
 export function renderProjects(user, onBack, onUpdate) {
   const isManager = user.role === "manager";
@@ -197,7 +200,7 @@ function showAllocationFields() {
 }
 
 const chooseEmployees = button('Choose employees', () => {
-  renderEmployeePicker(main, assignedEmployees, (selection) => {
+  renderEmployeePicker(main, assignedEmployees, getEmployees(user), (selection) => {
     assignedEmployees = selection;
     showAllocationFields();
   });
@@ -261,7 +264,7 @@ if (existingProject) {
 } else {
   projects.push(updatedProject);
 }
-
+saveDemoProjects(projects);
 onSave({ ...user, projects });
   });
 }
@@ -272,10 +275,10 @@ const demoEmployees = [
   { name: 'Sam Taylor', position: 'Developer' },
 ];
 
-function renderEmployeePicker(main, assignedEmployees, onConfirm) {
+function renderEmployeePicker(main, assignedEmployees, roster, onConfirm) {
   const projectForm = [...main.childNodes];
   const selection = new Set(assignedEmployees);
-  const employees = [...demoEmployees];
+  const employees = [...roster];
 
 for (const name of assignedEmployees) {
   const fullName = demoEmployees.find(
@@ -314,10 +317,10 @@ for (const name of assignedEmployees) {
   wrapper.append(table);
 
   function showEmployees() {
-    const query = search.value.trim().toLowerCase();
-    const matches = demoEmployees.filter(({ name }) =>
-      name.toLowerCase().includes(query),
-    );
+  const query = search.value.trim().toLowerCase();
+  const matches = employees.filter(({ name }) =>
+    name.toLowerCase().includes(query),
+  );
 
     body.replaceChildren();
 
@@ -400,7 +403,7 @@ export function renderCapacity(user, onBack) {
     header.append(heading);
   }
 
-  const employees = new Set(demoEmployees.map(({ name }) => name));
+  const employees = new Set(getEmployees(user).map(({ name }) => name));
   for (const project of user.projects) {
     for (const { employee } of project.allocations ?? []) {
       employees.add(employee);

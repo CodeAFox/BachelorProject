@@ -1,17 +1,20 @@
 import { signOut } from './api.js';
 import { button, message, node, shell } from './ui.js';
 import { renderAddProject, renderCapacity, renderProjects } from './projects.js';
+import { renderEmployees } from './employees.js';
 
 export function renderDashboard(user, onSignedOut, focus = false) {
   const manager = user.role === 'manager';
   const { sidebar, main } = shell('Dashboard', manager ? 'Manager account' : 'Employee account', focus);
-  const openProjects = () => {
+  const showProjectsFor = (currentUser) => {
   renderProjects(
-    user,
-    () => renderDashboard(user, onSignedOut, true),
+    currentUser,
+    () => renderDashboard(currentUser, onSignedOut, true),
     (updatedUser) => renderDashboard(updatedUser, onSignedOut, true),
   );
 };
+
+const openProjects = () => showProjectsFor(user);
   const openAddProject = () => {
   renderAddProject(
     user,
@@ -28,7 +31,24 @@ export function renderDashboard(user, onSignedOut, focus = false) {
     await signOut();
     onSignedOut();
   }), 'sign-out');
-  nav.append(current, button('Projects', openProjects), button('Employees', coming('Employees')), button('My Profile', coming('My Profile')), signOutButton);
+  const openEmployees = (startOnAdd = false) => {
+  renderEmployees(user, {
+    dashboard: (currentUser) => renderDashboard(currentUser, onSignedOut, true),
+    projects: showProjectsFor,
+    profile: coming('My Profile'),
+    signOut: () => signOutButton.click(),
+    availability: (currentUser) => {
+      renderCapacity(currentUser, () => renderDashboard(currentUser, onSignedOut, true));
+    },
+  }, startOnAdd);
+};
+ nav.append(current, button('Projects', openProjects));
+
+if (manager) {
+  nav.append(button('Employees', () => openEmployees()));
+}
+
+nav.append(button('My Profile', coming('My Profile')), signOutButton);
   sidebar.append(nav);
   main.append(node('p', 'Welcome, ' + user.name.split(' ')[0]));
   const cards = node('div', undefined, 'cards');
@@ -44,7 +64,7 @@ export function renderDashboard(user, onSignedOut, focus = false) {
   const actions = node('div', undefined, 'actions');
  if (manager) actions.append(
   button('+ Add project', openAddProject),
-  button('+ Add employee', coming('Add employee')),
+  button('+ Add employee', () => openEmployees(true)),
   button('View availability', () => {
     renderCapacity(user, () => renderDashboard(user, onSignedOut, true));
   }),
