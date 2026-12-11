@@ -3,15 +3,24 @@ import { getEmployees } from './employees.js';
 import { saveDemoProjects } from './api.js';
 
 
-export function renderProjects(user, onBack, onUpdate) {
+export function renderProjects(user, onBack, onUpdate, buildNav) {
   const isManager = user.role === "manager";
   const account = isManager ? "Manager account" : "Employee account";
   const { sidebar, main } = shell("Projects", account, true);
+  sidebar.classList.add('dashboard-sidebar');
+main.classList.add('dashboard-main', 'project-form-page');
 
-  const nav = node("nav");
-  nav.setAttribute("aria-label", "Workspace");
-  nav.append(button("Back to Dashboard", onBack));
+  sidebar.classList.add('dashboard-sidebar');
+main.classList.add('dashboard-main');
+
+if (buildNav) {
+  sidebar.append(buildNav(user, onBack));
+} else {
+  const nav = node('nav');
+  nav.setAttribute('aria-label', 'Workspace');
+  nav.append(button('Back to Dashboard', onBack));
   sidebar.append(nav);
+}
 
   if (isManager && onUpdate) {
   const actions = node('div', undefined, 'actions');
@@ -64,11 +73,9 @@ export function renderProjects(user, onBack, onUpdate) {
     table.setAttribute("aria-label", "Projects");
 
     const header = table.createTHead().insertRow();
-    const columns = [
-      "Project",
-      isManager ? "Assigned employees" : "Description",
-      "Action",
-    ];
+    const columns = isManager
+  ? ['Project', 'Assigned employees', 'Action']
+  : ['Project', 'Description', 'My allocation', 'Action'];
 
     for (const column of columns) {
       const heading = node("th", column);
@@ -85,6 +92,10 @@ export function renderProjects(user, onBack, onUpdate) {
         : project.description;
 
       row.append(node("td", project.name), node("td", summary || "—"));
+      if (!isManager) {
+  const allocation = project.allocationPercent;
+  row.append(node('td', allocation == null ? '—' : `${allocation}%`));
+}
 
       const details = button("View details", () => {
         message(
@@ -130,10 +141,12 @@ export function renderAddProject(user, onSave, onCancel, projectIndex) {
   const existingProject = user.projects[projectIndex];
   const title = existingProject ? 'Edit project' : 'Add project';
   const { sidebar, main } = shell(title, 'Manager account', true);
+  sidebar.classList.add('dashboard-sidebar');
+main.classList.add('dashboard-main', 'project-form-page');
 
   const nav = node('nav');
   nav.setAttribute('aria-label', 'Workspace');
-  nav.append(button('Back to Dashboard', onCancel));
+  nav.append(button('Back to Projects', onCancel));
   sidebar.append(nav);
 
   const form = node('form');
@@ -229,17 +242,26 @@ showAllocationFields();
 
   const actions = node('div', undefined, 'actions');
   actions.append(save, button('Cancel', onCancel));
+const assignmentPanel = node('section', undefined, 'project-assignment-panel');
+assignmentPanel.append(
+  assignedLabel,
+  assignedSummary,
+  chooseEmployees,
+  allocationSection,
+  node(
+    'p',
+    'If nobody is selected, the manager is assigned automatically.',
+    'project-form-hint',
+  ),
+);
 
- form.append(
+form.classList.add('project-form');
+form.append(
   nameLabel,
   nameInput,
   descriptionLabel,
   descriptionInput,
-  assignedLabel,
-  assignedSummary,
-   chooseEmployees,
-  allocationSection,
-  node('p', 'If nobody is selected, the manager is assigned automatically.'),
+  assignmentPanel,
   error,
   actions,
 );
@@ -403,6 +425,8 @@ export function renderCapacity(user, onBack) {
     'Manager account',
     true,
   );
+  sidebar.classList.add('dashboard-sidebar');
+main.classList.add('dashboard-main', 'capacity-page');
 
   const nav = node('nav');
   nav.setAttribute('aria-label', 'Workspace');
@@ -427,13 +451,26 @@ export function renderCapacity(user, onBack) {
   }
 
   const body = table.createTBody();
-  for (const employee of employees) {
-    const allocated = allocatedPercent(user.projects, employee);
-    body.insertRow().append(
-      node('td', employee),
-      node('td', `${allocated}%`),
-      node('td', `${100 - allocated}%`),
-    );
+ for (const employee of employees) {
+  const allocated = allocatedPercent(user.projects, employee);
+  const remaining = 100 - allocated;
+
+  const remainingCell = node('td', `${remaining}%`, 'capacity-remaining');
+
+  const meter = node('meter', undefined, 'capacity-meter');
+  meter.min = 0;
+  meter.max = 100;
+  meter.value = remaining;
+  meter.setAttribute('aria-label', `Remaining capacity for ${employee}`);
+
+  remainingCell.append(meter);
+
+  body.insertRow().append(
+    node('td', employee),
+    node('td', `${allocated}%`),
+    remainingCell,
+  );
+
   }
 
   const wrapper = node('div', undefined, 'table-wrap');

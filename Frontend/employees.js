@@ -1,5 +1,6 @@
 import { button, node, shell } from './ui.js';
 import {checkInitialPassword, createDemoEmployeeAccount, getCreatedDemoEmployees } from './api.js';
+import { renderProfileSelections } from './MyProfile.js';
 
 const demoEmployees = [
   { name: 'Alex Morgan', email: 'alex@example.com', position: 'Developer' },
@@ -17,7 +18,9 @@ export function renderEmployees(user, navigation, startOnAdd = false) {
   let currentUser = user;
 
   function openPage(title) {
-    const { sidebar, main } = shell(title, 'Manager account', true);
+      const { sidebar, main } = shell(title, 'Manager account', true);
+      sidebar.classList.add('dashboard-sidebar');
+      main.classList.add('dashboard-main', 'employees-page');
     const nav = node('nav');
     nav.setAttribute('aria-label', 'Workspace');
 
@@ -43,7 +46,7 @@ export function renderEmployees(user, navigation, startOnAdd = false) {
 
     const actions = node('div', undefined, 'actions');
     actions.append(
-      button('+ Add employee', showAddEmployee),
+      button('+ Add employee', showAddEmployee, 'employee-add-button'),
       button('View availability', () => navigation.availability(currentUser)),
     );
 
@@ -165,14 +168,32 @@ projectsCard.append(node('h2', 'Assigned projects'));
 if (projects.length) {
   const list = node('ul', undefined, 'employee-profile-projects');
   for (const project of projects) {
-    list.append(node('li', project.name));
+    const allocation = project.allocations?.find(
+  (entry) => entry.employee === employee.name,
+);
+const percentage = allocation?.percent;
+
+const item = node('li');
+item.append(
+  node('span', project.name),
+  node(
+    'span',
+    percentage == null ? 'Not set' : `${percentage}%`,
+    'employee-project-allocation',
+  ),
+);
+list.append(item);
   }
   projectsCard.append(list);
 } else {
   projectsCard.append(node('p', 'No assigned projects.'));
 }
 
-main.append(detailsCard, projectsCard);
+main.append(
+  detailsCard,
+  projectsCard,
+  renderProfileSelections(employee, { editable: false }),
+);
 
     const actions = node('div', undefined, 'actions');
     actions.append(button('Back to Employees', showDirectory));
@@ -181,7 +202,10 @@ main.append(detailsCard, projectsCard);
 
   function showAddEmployee() {
     const main = openPage('Add employee');
-    const form = node('form');
+    main.classList.add('dashboard-main', 'employee-form-page');
+    main.previousElementSibling.classList.add('dashboard-sidebar');
+
+const form = node('form', undefined, 'employee-form');
 
     function appendField(label, type) {
       const wrapper = node('label', label);
