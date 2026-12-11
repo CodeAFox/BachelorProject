@@ -15,18 +15,18 @@ public class InMemorySkillDAO implements ISkillDAO
   public static InMemorySkillDAO instance;
   private InMemorySkillDAO()
   {
-    employees.add(new EmployeeSkillAndTraining(new Employee(1, "Jane Doe", "Receptionist", 30.5f, Role.EMPLOYEE), new ArrayList<>()));
-    employees.add(new EmployeeSkillAndTraining(new Employee(2, "John Doe", "Engineer", 40.5f, Role.EMPLOYEE), new ArrayList<>()));
-    employees.add(new EmployeeSkillAndTraining(new Employee(3, "Mary Sue", "Manager", 100f, Role.MANAGER), new ArrayList<>()));
+    employees.add(new EmployeeSkillAndTraining(new Employee(0, "janedoe@gmail.com", "Jane Doe", "Receptionist", 30.5f, Role.EMPLOYEE), new ArrayList<>(), new ArrayList<>()));
+    employees.add(new EmployeeSkillAndTraining(new Employee(1, "johndoe@gmail.com", "John Doe", "Engineer", 40.5f, Role.EMPLOYEE), new ArrayList<>(), new ArrayList<>()));
+    employees.add(new EmployeeSkillAndTraining(new Employee(2, "marysue@gmail.com", "Mary Sue", "Manager", 100f, Role.MANAGER), new ArrayList<>(), new ArrayList<>()));
   }
 
   public void resetDatabase()
   {
     employees = new ArrayList<>();
 
-    employees.add(new EmployeeSkillAndTraining(new Employee(1, "Jane Doe", "Receptionist", 30.5f, Role.EMPLOYEE), new ArrayList<>()));
-    employees.add(new EmployeeSkillAndTraining(new Employee(2, "John Doe", "Engineer", 40.5f, Role.EMPLOYEE), new ArrayList<>()));
-    employees.add(new EmployeeSkillAndTraining(new Employee(3, "Mary Sue", "Manager", 100f, Role.MANAGER), new ArrayList<>()));
+    employees.add(new EmployeeSkillAndTraining(new Employee(0, "janedoe@gmail.com", "Jane Doe", "Receptionist", 30.5f, Role.EMPLOYEE), new ArrayList<>(), new ArrayList<>()));
+    employees.add(new EmployeeSkillAndTraining(new Employee(1, "johndoe@gmail.com", "John Doe", "Engineer", 40.5f, Role.EMPLOYEE), new ArrayList<>(), new ArrayList<>()));
+    employees.add(new EmployeeSkillAndTraining(new Employee(2, "marysue@gmail.com", "Mary Sue", "Manager", 100f, Role.MANAGER), new ArrayList<>(), new ArrayList<>()));
   }
 
   public synchronized static InMemorySkillDAO getInstance()
@@ -72,9 +72,10 @@ public class InMemorySkillDAO implements ISkillDAO
    */
   @Override public List<Skill> getAllSkillsForEmployee(int employeeId)
   {
-    return employees.stream().filter(employee -> employee.getEmployee().getId() == employeeId)
-        .findFirst().orElseThrow()
-        .getSkills();
+    EmployeeSkillAndTraining temp = employees.stream().filter(employee -> employee.getEmployee().getId() == employeeId)
+        .findFirst().orElse(null);
+    return temp != null ? temp.getSkills() : List.of();
+
   }
 
   /**

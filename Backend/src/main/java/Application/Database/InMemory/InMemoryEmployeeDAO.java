@@ -17,7 +17,7 @@ public class InMemoryEmployeeDAO implements IEmployeeDAO
 
   private InMemoryEmployeeDAO()
   {
-    employees.add(new EmployeeAuthenticationDTO(new Employee(1, "Jane Doe", "Software Engineer", 30.5f, Role.MANAGER), "janedoe@gmail.com", "$2a$10$doC8diJDjzfT37uz73luSu6C1Fi4/QrI2ER69zwSGGc5O.wgf6FLW"));
+    employees.add(new EmployeeAuthenticationDTO(new Employee(1, "janedoe@gmail.com", "Jane Doe", "Software Engineer", 30.5f, Role.MANAGER), "janedoe@gmail.com", "$2a$10$doC8diJDjzfT37uz73luSu6C1Fi4/QrI2ER69zwSGGc5O.wgf6FLW"));
   }
   public static synchronized InMemoryEmployeeDAO getInstance()
   {
@@ -26,6 +26,11 @@ public class InMemoryEmployeeDAO implements IEmployeeDAO
       instance = new InMemoryEmployeeDAO();
     }
     return instance;
+  }
+
+  public void resetDatabase()
+  {
+    employees = new ArrayList<>();
   }
 
   /**
