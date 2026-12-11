@@ -13,7 +13,23 @@ export function renderProjects(user, onBack, onUpdate) {
   nav.append(button("Back to Dashboard", onBack));
   sidebar.append(nav);
 
-  main.append(node("p", isManager ? "All projects" : "My assigned projects"));
+  if (isManager && onUpdate) {
+  const actions = node('div', undefined, 'actions');
+
+  actions.append(button('+ Add project', () => {
+    renderAddProject(
+      user,
+      (updatedUser) => renderProjects(
+        updatedUser,
+        () => onUpdate(updatedUser),
+        onUpdate,
+      ),
+      () => renderProjects(user, onBack, onUpdate),
+    );
+  }));
+
+  main.append(actions);
+}
 
   const searchLabel = node("label", "Search projects");
   const search = node("input");
