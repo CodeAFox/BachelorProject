@@ -4,6 +4,8 @@ const storageKey = 'workspace-demo-role';
 const demoPassword = 'workspace-demo';
 const employeeSessionKey = 'workspace-demo-employee-email';
 const createdEmployeeAccounts = new Map();
+const passwordOverrides = new Map();
+const passwordResetRequests = new Map();
 const defaultEmployees = [
   {
     name: 'Alex Morgan',
@@ -188,7 +190,12 @@ export async function signIn(email, password) {
     (demo) => demo.email === normalizedEmail,
   );
 
-  if (!user || password !== (account?.password ?? demoPassword)) {
+  const expectedPassword =
+  passwordOverrides.get(normalizedEmail) ??
+  account?.password ??
+  demoPassword;
+
+if (!user || password !== expectedPassword) {
     throw new Error('Email or password is incorrect.');
   }
 
@@ -269,6 +276,8 @@ export function deleteDemoEmployeeAccount(email) {
   }
 
   createdEmployeeAccounts.delete(normalizedEmail);
+  passwordOverrides.delete(normalizedEmail);
+passwordResetRequests.delete(normalizedEmail);
 
   localStorage.removeItem(
     `profile-selections:${normalizedEmail}`
@@ -277,4 +286,60 @@ export function deleteDemoEmployeeAccount(email) {
   saveDemoProjects(updatedProjects);
 
   return demoManager();
+}
+export function requestPasswordReset(email) {
+  if (!DEMO_MODE) {
+    throw new Error('Password recovery API is not connected.');
+  }
+
+  const normalizedEmail = email.trim().toLowerCase();
+
+  const account =
+    createdEmployeeAccounts.get(normalizedEmail)?.user ??
+    Object.values(demos).find(
+      user => user.email === normalizedEmail
+    );
+
+  if (!account || deletedEmployeeEmails.has(normalizedEmail)) {
+    throw new Error('No active demo account found.');
+  }
+
+  const code = crypto.getRandomValues(new Uint32Array(1))[0];
+
+  const verificationCode = String(code % 1000000).padStart(6, '0');
+
+  passwordResetRequests.set(normalizedEmail, {
+    code: verificationCode,
+    expiresAt: Date.now() + 10 * 60 * 1000,
+    attempts: 0,
+  });
+
+  return verificationCode;
+}
+
+export function resetPassword(email, code, newPassword) {
+  if (!DEMO_MODE) {
+    throw new Error('Password recovery API is not connected.');
+  }
+
+  const normalizedEmail = email.trim().toLowerCase();
+  const request = passwordResetRequests.get(normalizedEmail);
+
+  if (deletedEmployeeEmails.has(normalizedEmail) ||
+      !request || Date.now() >= request.expiresAt ||
+      request.attempts >= 5) {
+    throw new Error('Request a new verification code.');
+  }
+
+  if (request.code !== code.trim()) {
+    request.attempts++;
+    throw new Error('Incorrect verification code.');
+  }
+
+  if (checkInitialPassword(newPassword).some(check => !check.passed)) {
+    throw new Error('Password too weak.');
+  }
+
+  passwordOverrides.set(normalizedEmail, newPassword);
+  passwordResetRequests.delete(normalizedEmail);
 }

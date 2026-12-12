@@ -923,3 +923,18 @@ button.delete-button:hover:not(:disabled) {
   border-color: #b51d33;
   color: #fff;
 }
+button.forgot-password {
+  justify-self: end;
+  background: transparent;
+  border: none;
+  color: #b51d33;
+  padding: 0;
+  min-height: 24px;
+  font-weight: 600;
+}
+
+button.forgot-password:hover:not(:disabled) {
+  background: transparent;
+  color: #98172a;
+  text-decoration: underline;
+}
