@@ -4,17 +4,49 @@ const storageKey = 'workspace-demo-role';
 const demoPassword = 'workspace-demo';
 const employeeSessionKey = 'workspace-demo-employee-email';
 const createdEmployeeAccounts = new Map();
+const defaultEmployees = [
+  {
+    name: 'Alex Morgan',
+    email: 'alex@example.com',
+    position: 'Developer',
+  },
+  {
+    name: 'Jamie Lee',
+    email: 'jamie@example.com',
+    position: 'Designer',
+  },
+  {
+    name: 'Sam Taylor',
+    email: 'sam@example.com',
+    position: 'Developer',
+  },
+];
+
+const deletedEmployeesKey = 'workspace-deleted-employees';
+
+const deletedEmployeeEmails = new Set(
+  JSON.parse(sessionStorage.getItem(deletedEmployeesKey) ?? '[]')
+);
 const projects = [
   { name: 'Website redesign', description: 'Customer website refresh', assignedEmployees: 'Alex, Jamie' },
   { name: 'Internal portal', description: 'Employee tools', assignedEmployees: 'Alex, Jamie, Sam' },
   { name: 'Mobile app', description: 'Mobile application', assignedEmployees: 'Sam' }
 
 ];
-let demoProjects = projects;
+const projectsStorageKey = 'workspace-demo-projects';
+
+let demoProjects = JSON.parse(
+  sessionStorage.getItem(projectsStorageKey) ?? 'null'
+) ?? projects;
 
 export function saveDemoProjects(updatedProjects) {
   if (DEMO_MODE) {
     demoProjects = updatedProjects;
+
+    sessionStorage.setItem(
+      projectsStorageKey,
+      JSON.stringify(updatedProjects)
+    );
   }
 }
 const demos = {
@@ -86,13 +118,15 @@ export function createDemoEmployeeAccount(employee, password) {
 }
 
 function demoManager() {
+  const employees = getDemoEmployees();
+
   return {
     ...demos.manager,
     projects: demoProjects,
-    employeeCount: demos.manager.employeeCount + createdEmployeeAccounts.size,
+    employees,
+    employeeCount: employees.length,
   };
 }
-
 function demoEmployee(user) {
   if (!user) return null;
 
@@ -135,13 +169,20 @@ export async function getSession() {
     return demoEmployee(createdEmployeeAccounts.get(employeeEmail)?.user);
   }
 
-  return demoEmployee(demos.employee);
+  if (deletedEmployeeEmails.has(demos.employee.email)) {
+  return null;
+}
+
+return demoEmployee(demos.employee);
 }
 
 export async function signIn(email, password) {
   if (!DEMO_MODE) return request('POST', { email, password });
 
   const normalizedEmail = email.trim().toLowerCase();
+  if (deletedEmployeeEmails.has(normalizedEmail)) {
+  throw new Error('Email or password is incorrect.');
+}
   const account = createdEmployeeAccounts.get(normalizedEmail);
   const user = account?.user ?? Object.values(demos).find(
     (demo) => demo.email === normalizedEmail,
@@ -167,4 +208,73 @@ export async function signOut() {
 
   sessionStorage.removeItem(storageKey);
   sessionStorage.removeItem(employeeSessionKey);
+}
+export function getDemoEmployees() {
+  return [
+    ...defaultEmployees.filter(
+      employee => !deletedEmployeeEmails.has(employee.email)
+    ),
+    ...getCreatedDemoEmployees(),
+  ];
+}
+
+export function deleteDemoEmployeeAccount(email) {
+  if (!DEMO_MODE || sessionStorage.getItem(storageKey) !== 'manager') {
+    throw new Error('Only managers can delete employees.');
+  }
+
+  const normalizedEmail = email.trim().toLowerCase();
+
+  const employee = getDemoEmployees().find(
+    person => person.email === normalizedEmail
+  );
+
+  if (!employee) {
+    throw new Error('Employee not found.');
+  }
+
+  const defaultEmployee = defaultEmployees.find(
+    person => person.email === normalizedEmail
+  );
+
+  const legacyName = defaultEmployee?.name.split(' ')[0];
+
+  const matchesEmployee = name =>
+    name === employee.name || (legacyName && name === legacyName);
+
+  const updatedProjects = demoProjects.map(project => {
+    const assignedEmployees = (project.assignedEmployees ?? '')
+      .split(',')
+      .map(name => name.trim())
+      .filter(name => name && !matchesEmployee(name));
+
+    return {
+      ...project,
+      assignedEmployees: assignedEmployees.join(', ') || 'Unassigned',
+      ...(project.allocations && {
+        allocations: project.allocations.filter(
+          allocation => !matchesEmployee(allocation.employee)
+        ),
+      }),
+    };
+  });
+
+  if (defaultEmployee) {
+    deletedEmployeeEmails.add(normalizedEmail);
+
+    sessionStorage.setItem(
+      deletedEmployeesKey,
+      JSON.stringify([...deletedEmployeeEmails])
+    );
+  }
+
+  createdEmployeeAccounts.delete(normalizedEmail);
+
+  localStorage.removeItem(
+    `profile-selections:${normalizedEmail}`
+  );
+
+  saveDemoProjects(updatedProjects);
+
+  return demoManager();
 }
