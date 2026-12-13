@@ -10,6 +10,7 @@ import lombok.*;
 public class Employee
 {
   private int id;
+  private String email;
   private String name;
   private String position;
   private float salary;
@@ -18,6 +19,7 @@ public class Employee
   public Employee(Employee copy)
   {
     id = copy.getId();
+    email = copy.getEmail();
     name = copy.getName();
     position = copy.getPosition();
     salary = copy.getSalary();
