@@ -102,12 +102,21 @@ if (buildNav) {
   row.append(node('td', allocation == null ? '—' : `${allocation}%`));
 }
 
-      const details = button("View details", () => {
-        message(
-          project.name,
-          project.description || "No description available.",
-        );
-      });
+      const details = button('View details', () => {
+  const description =
+    project.description || 'No description available.';
+  const startDate = project.startDate || 'Not set';
+  const endDate = project.endDate || 'Not set';
+  const employees =
+    project.assignedEmployees || 'Not set';
+
+  message(
+    project.name,
+    `${description} • Start date: ${startDate} ` +
+    `• End date: ${endDate} ` +
+    `• Assigned employees: ${employees}`
+  );
+});
       details.setAttribute("aria-label", `View details for ${project.name}`);
       const actionCell = row.insertCell();
 actionCell.append(details);
@@ -210,6 +219,8 @@ main.classList.add('dashboard-main', 'project-form-page');
 
   const descriptionLabel = node('label', 'Description (optional)');
   descriptionLabel.htmlFor = descriptionInput.id;
+ 
+
 
   const error = node('p', '', 'error');
   error.setAttribute('role', 'alert');
@@ -309,7 +320,7 @@ form.append(
   actions,
 );
   main.append(form);
-assignmentPanel.hidden = true;
+assignmentPanel.hidden = false;
   form.addEventListener('submit', async event => {
   event.preventDefault();
 
