@@ -2,7 +2,7 @@ package Application.Entities.Base;
 
 import lombok.*;
 
-import java.util.Date;
+import java.time.LocalDate;
 
 @Getter
 @Setter
@@ -14,8 +14,8 @@ public class Allocation
   private int employeeId;
   private int projectId;
   private int allocationId;
-  private Date startDate;
-  private Date endDate;
-  private float allocationPercentage;
+  private LocalDate startDate;
+  private LocalDate endDate;
+  private int allocationPercentage;
 
 }
