@@ -51,7 +51,7 @@ public class EmployeeDAO implements IEmployeeDAO
     @Override
     public Employee getEmployee(int id)
     {
-        String sql = "SELECT employee_id, name, position, salary, role " +
+        String sql = "SELECT employee_id, email, name, position, salary, role " +
             "FROM employee WHERE employee_id = ?";
 
         try (Connection connection = DatabaseConnection.getConnection();
@@ -65,6 +65,7 @@ public class EmployeeDAO implements IEmployeeDAO
                 {
                     return new Employee(
                         result.getInt("employee_id"),
+                        result.getString("email"),
                         result.getString("name"),
                         result.getString("position"),
                         result.getFloat("salary"),
@@ -96,6 +97,7 @@ public class EmployeeDAO implements IEmployeeDAO
             {
                 Employee employee = new Employee(
                     result.getInt("employee_id"),
+                    result.getString("email"),
                     result.getString("name"),
                     result.getString("position"),
                     result.getFloat("salary"),
@@ -182,6 +184,7 @@ public class EmployeeDAO implements IEmployeeDAO
                 {
                     Employee employee = new Employee(
                         result.getInt("employee_id"),
+                        result.getString("email"),
                         result.getString("name"),
                         result.getString("position"),
                         result.getFloat("salary"),

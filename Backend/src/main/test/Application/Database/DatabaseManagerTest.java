@@ -32,7 +32,7 @@ public class DatabaseManagerTest
 
     InMemorySkillDAO.getInstance().resetDatabase();
 
-    testProject = new Project("Test", "This is a test project");
+    testProject = new Project(0,"Test", "This is a test project");
     testEmployee = new Employee(1, "janedoe@gmail.com", "Jane Doe", "test position", 30, Role.EMPLOYEE);
     testEmployeeDTO = new EmployeeAuthenticationDTO(testEmployee, "janedoe@gmail.com", "test");
     testSkill = new Skill(1, "Database management", SkillLevel.LOW);
@@ -151,11 +151,11 @@ public class DatabaseManagerTest
     Assertions.assertEquals(testProject, dbs.getProjectDAO().getProject(0));
 
     // Act
-    dbs.getProjectDAO().editProject(0, new Project("test2", "under test"));
+    dbs.getProjectDAO().editProject(0, new Project(0,"test2", "under test"));
 
     // Assert
     Assertions.assertNotEquals(testProject, dbs.getProjectDAO().getProject(0));
-    Assertions.assertEquals(new Project("test2", "under test"), dbs.getProjectDAO().getProject(0));
+    Assertions.assertEquals(new Project(0,"test2", "under test"), dbs.getProjectDAO().getProject(0));
   }
 
   @Test

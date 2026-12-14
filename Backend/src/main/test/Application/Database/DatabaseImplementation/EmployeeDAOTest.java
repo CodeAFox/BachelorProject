@@ -46,16 +46,16 @@ class EmployeeDAOTest
     @Test
     void testAddEmployee() throws Exception
     {
+        String email = "test-" + java.util.UUID.randomUUID()
+            + "@example.com";
         Employee employee = new Employee(
             0,
+            email,
             "Test Employee",
             "Software Engineer",
             35000.0f,
             Role.EMPLOYEE
         );
-
-        String email = "test-" + java.util.UUID.randomUUID()
-            + "@example.com";
 
         BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
         String passwordHash = encoder.encode("TestPassword123");
@@ -118,16 +118,16 @@ class EmployeeDAOTest
     @Test
     void testGetEmployee() throws Exception
     {
+        String email = "test-" + java.util.UUID.randomUUID()
+            + "@example.com";
         Employee employee = new Employee(
             0,
+            email,
             "Test Employee",
             "Software Engineer",
             35000.0f,
             Role.EMPLOYEE
         );
-
-        String email = "test-" + java.util.UUID.randomUUID()
-            + "@example.com";
 
         BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
 
@@ -163,6 +163,7 @@ class EmployeeDAOTest
             assertNotNull(retrievedEmployee);
             assertEquals(employeeId, retrievedEmployee.getId());
             assertEquals(employee.getName(), retrievedEmployee.getName());
+            assertEquals(employee.getEmail(), retrievedEmployee.getEmail());
             assertEquals(employee.getPosition(), retrievedEmployee.getPosition());
             assertEquals(employee.getSalary(), retrievedEmployee.getSalary(), 0.01f);
             assertEquals(employee.getRole(), retrievedEmployee.getRole());
@@ -188,27 +189,26 @@ class EmployeeDAOTest
     @Test
     void testGetAllEmployees() throws Exception
     {
+        String email1 = "test-" + java.util.UUID.randomUUID()
+            + "@example.com";
         Employee employee1 = new Employee(
             0,
+            email1,
             "Test Employee One",
             "Software Engineer",
             35000.0f,
             Role.EMPLOYEE
         );
-
+        String email2 = "test-" + java.util.UUID.randomUUID()
+            + "@example.com";
         Employee employee2 = new Employee(
             0,
+            email2,
             "Test Employee Two",
             "Project Manager",
             45000.0f,
             Role.MANAGER
         );
-
-        String email1 = "test-" + java.util.UUID.randomUUID()
-            + "@example.com";
-
-        String email2 = "test-" + java.util.UUID.randomUUID()
-            + "@example.com";
 
         BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
 
@@ -265,16 +265,16 @@ class EmployeeDAOTest
     @Test
     void testEditEmployee() throws Exception
     {
+        String email = "test-" + java.util.UUID.randomUUID()
+            + "@example.com";
         Employee employee = new Employee(
             0,
+            email,
             "Test Employee",
             "Software Engineer",
             35000.0f,
             Role.EMPLOYEE
         );
-
-        String email = "test-" + java.util.UUID.randomUUID()
-            + "@example.com";
 
         BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
         String passwordHash = encoder.encode("TestPassword123");
@@ -308,6 +308,7 @@ class EmployeeDAOTest
 
             Employee editedEmployee = new Employee(
                 employeeId,
+                email,
                 "Updated Employee",
                 "Project Manager",
                 45000.0f,
@@ -357,6 +358,7 @@ class EmployeeDAOTest
     {
         Employee employee = new Employee(
             -1,
+            "dummyemail@example.com",
             "Test Employee",
             "Software Engineer",
             35000.0f,
@@ -369,16 +371,16 @@ class EmployeeDAOTest
     @Test
     void testDeleteEmployee() throws Exception
     {
+        String email = "test-" + java.util.UUID.randomUUID()
+            + "@example.com";
         Employee employee = new Employee(
             0,
+            email,
             "Test Employee",
             "Software Engineer",
             35000.0f,
             Role.EMPLOYEE
         );
-
-        String email = "test-" + java.util.UUID.randomUUID()
-            + "@example.com";
 
         BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
 
@@ -437,16 +439,16 @@ class EmployeeDAOTest
     @Test
     void testGetEmployeeByEmail() throws Exception
     {
+        String email = "test-" + java.util.UUID.randomUUID()
+            + "@example.com";
         Employee employee = new Employee(
             0,
+            email,
             "Test Employee",
             "Software Engineer",
             35000.0f,
             Role.EMPLOYEE
         );
-
-        String email = "test-" + java.util.UUID.randomUUID()
-            + "@example.com";
 
         BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
         String passwordHash = encoder.encode("TestPassword123");
@@ -472,6 +474,8 @@ class EmployeeDAOTest
 
             assertEquals(employee.getName(),
                 result.getEmployee().getName());
+
+            assertEquals(email, result.getEmployee().getEmail());
 
             assertEquals(employee.getPosition(),
                 result.getEmployee().getPosition());

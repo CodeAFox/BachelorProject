@@ -25,7 +25,7 @@ public class ManagerTest
       manager.getEmployeeManager().deleteEmployee(0);
     }
 
-    testProject = new Project("Test", "This is a test project.");
+    testProject = new Project(0,"Test", "This is a test project.");
     testEmployee = new Employee(1, "janedoe@gmail.com", "Jane Doe", "Test position", 30, Role.EMPLOYEE);
     testEmployeeDTO = new EmployeeAuthenticationDTO(testEmployee, "janedoe@gmail.com", "test");
   }
@@ -71,9 +71,9 @@ public class ManagerTest
   public void filteringProjectNameReturnsCorrectProjects()
   {
     //Arrange
-    manager.getProjectManager().addProject(new Project("Test", "This is a test"));
-    manager.getProjectManager().addProject(new Project("Holidays", "This is a test"));
-    manager.getProjectManager().addProject(new Project("Tessa", "This is a test"));
+    manager.getProjectManager().addProject(new Project(0,"Test", "This is a test"));
+    manager.getProjectManager().addProject(new Project(0,"Holidays", "This is a test"));
+    manager.getProjectManager().addProject(new Project(0,"Tessa", "This is a test"));
 
     //Assert
     Assertions.assertEquals(2, manager.getProjectManager().getAllProjects(Optional.of("Tes")).size());
@@ -86,9 +86,9 @@ public class ManagerTest
   public void filteringProjectNamesDisregardsCapitalization()
   {
     // Arrange
-    manager.getProjectManager().addProject(new Project("Test", "This is a test"));
-    manager.getProjectManager().addProject(new Project("Holidays", "This is a test"));
-    manager.getProjectManager().addProject(new Project("tessa", "This is a test"));
+    manager.getProjectManager().addProject(new Project(0,"Test", "This is a test"));
+    manager.getProjectManager().addProject(new Project(0,"Holidays", "This is a test"));
+    manager.getProjectManager().addProject(new Project(0,"tessa", "This is a test"));
 
     // Assert
     Assertions.assertEquals(2, manager.getProjectManager().getAllProjects(Optional.of("tes")).size());
@@ -114,7 +114,7 @@ public class ManagerTest
 
     // Assert
     Assertions.assertDoesNotThrow(()->
-        manager.getProjectManager().editProject(0, new Project("test", "under test")));
+        manager.getProjectManager().editProject(0, new Project(0,"test", "under test")));
   }
 
   @Test
