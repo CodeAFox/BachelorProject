@@ -48,26 +48,140 @@ public class AllocationDAO implements IAllocationDAO
     public Allocation getAllocationForProjectAndEmployee(
         int employeeId, int projectId)
     {
-        return null;
+        String sql = "SELECT * FROM allocation " +
+            "WHERE employee_id = ? AND project_id = ?";
+
+        try (Connection connection = DatabaseConnection.getConnection();
+            PreparedStatement statement = connection.prepareStatement(sql))
+        {
+            statement.setInt(1, employeeId);
+            statement.setInt(2, projectId);
+
+            try (ResultSet result = statement.executeQuery())
+            {
+                if (result.next())
+                {
+                    return new Allocation(
+                        result.getInt("employee_id"),
+                        result.getInt("project_id"),
+                        result.getInt("allocation_id"),
+                        result.getObject("start_date", LocalDate.class),
+                        result.getObject("end_date", LocalDate.class),
+                        result.getInt("allocation_percentage")
+                    );
+                }
+            }
+
+            throw new IllegalArgumentException("Allocation not found");
+        }
+        catch (SQLException e)
+        {
+            throw new RuntimeException("Could not get allocation", e);
+        }
     }
 
     @Override
     public List<Allocation> getAllAllocationForEmployee(int employeeId)
     {
-        return null;
+        List<Allocation> allocations = new ArrayList<>();
+
+        String sql = "SELECT * FROM allocation WHERE employee_id = ?";
+
+        try (Connection connection = DatabaseConnection.getConnection();
+            PreparedStatement statement = connection.prepareStatement(sql))
+        {
+            statement.setInt(1, employeeId);
+
+            try (ResultSet result = statement.executeQuery())
+            {
+                while (result.next())
+                {
+                    allocations.add(new Allocation(
+                        result.getInt("employee_id"),
+                        result.getInt("project_id"),
+                        result.getInt("allocation_id"),
+                        result.getObject("start_date", LocalDate.class),
+                        result.getObject("end_date", LocalDate.class),
+                        result.getInt("allocation_percentage")
+                    ));
+                }
+            }
+
+            return allocations;
+        }
+        catch (SQLException e)
+        {
+            throw new RuntimeException(
+                "Could not get allocations for employee", e);
+        }
     }
 
     @Override
     public Allocation editAllocationForEmployee(
         int employeeId, int projectId, Allocation allocation)
     {
-        return null;
+        if (allocation == null)
+        {
+            throw new IllegalArgumentException("Allocation cannot be null");
+        }
+
+        if (allocation.getEmployeeId() != employeeId ||
+            allocation.getProjectId() != projectId)
+        {
+            throw new IllegalArgumentException(
+                "Employee ID and project ID cannot be changed");
+        }
+
+        String sql = "UPDATE allocation SET " +
+            "start_date = ?, end_date = ?, allocation_percentage = ? " +
+            "WHERE employee_id = ? AND project_id = ?";
+
+        try (Connection connection = DatabaseConnection.getConnection();
+            PreparedStatement statement = connection.prepareStatement(sql))
+        {
+            statement.setObject(1, allocation.getStartDate());
+            statement.setObject(2, allocation.getEndDate());
+            statement.setInt(3, allocation.getAllocationPercentage());
+            statement.setInt(4, employeeId);
+            statement.setInt(5, projectId);
+
+            int rowsUpdated = statement.executeUpdate();
+
+            if (rowsUpdated == 0)
+            {
+                throw new IllegalArgumentException("Allocation not found");
+            }
+
+            return getAllocationForProjectAndEmployee(employeeId, projectId);
+        }
+        catch (SQLException e)
+        {
+            throw new RuntimeException("Could not edit allocation", e);
+        }
     }
 
     @Override
-    public void deleteAllocationForEmployee(
-        int employeeId, int projectId)
+    public void deleteAllocationForEmployee(int employeeId, int projectId)
     {
+        String sql = "DELETE FROM allocation " +
+            "WHERE employee_id = ? AND project_id = ?";
 
+        try (Connection connection = DatabaseConnection.getConnection();
+            PreparedStatement statement = connection.prepareStatement(sql))
+        {
+            statement.setInt(1, employeeId);
+            statement.setInt(2, projectId);
+
+            int rowsDeleted = statement.executeUpdate();
+
+            if (rowsDeleted == 0)
+            {
+                throw new IllegalArgumentException("Allocation not found");
+            }
+        }
+        catch (SQLException e)
+        {
+            throw new RuntimeException("Could not delete allocation", e);
+        }
     }
 }
