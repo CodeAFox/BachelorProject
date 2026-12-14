@@ -24,31 +24,34 @@ public class AllocationController
   }
 
   @GetMapping("/projects/{projectId}/employees/{employeeId}")
-  public Allocation getAllocationForEmployeeForProject(@PathVariable int projectId, @PathVariable int employeeId)
+  public Allocation getAllocationForEmployeeForProject(@PathVariable("projectId") int projectId, @PathVariable("employeeId") int employeeId)
   {
     return manager.getAllocationManager().getAllocationForProjectAndEmployee(employeeId, projectId);
   }
 
   @GetMapping("/projects/employees/{employeeId}")
-  public List<Allocation> getAllocationsForEmployee(@PathVariable int employeeId)
+  public List<Allocation> getAllocationsForEmployee(@PathVariable("employeeId") int employeeId)
   {
     return manager.getAllocationManager().getAllAllocationForEmployee(employeeId);
   }
 
   @PutMapping("/projects/{projectId}/employees/{employeeId}")
-  public Allocation editAllocationForEmployee(@PathVariable int projectId, @PathVariable int employeeId, @RequestBody Allocation allocation)
+  public Allocation editAllocationForEmployee(@PathVariable("projectId") int projectId, @PathVariable("employeeId") int employeeId, @RequestBody Allocation allocation)
   {
     return manager.getAllocationManager().editAllocationForEmployee(employeeId, projectId, allocation);
   }
 
   @DeleteMapping("/projects/{projectId}/employees/{employeeId}")
-  public void deleteEmployeeFromProject(@PathVariable int projectId, @PathVariable int eployeeId)
+  public void deleteEmployeeFromProject(
+          @PathVariable("projectId") int projectId,
+          @PathVariable("employeeId") int employeeId)
   {
-    manager.getAllocationManager().deleteAllocationForEmployee(eployeeId, projectId);
+    manager.getAllocationManager()
+            .deleteAllocationForEmployee(employeeId, projectId);
   }
 
   @GetMapping("/employees/{employeeId}/allocationPercentage")
-  public int getAllocationForWeekForEmployee(@PathVariable int employeeId)
+  public int getAllocationForWeekForEmployee(@PathVariable("employeeId")  int employeeId)
   {
     return manager.getAllocationManager().getAllocationPercentageForEmployeeForCurrentWeek(employeeId);
   }

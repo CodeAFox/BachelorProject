@@ -86,25 +86,50 @@ async function loadBackendUser(token) {
   if (!Array.isArray(backendProjects)) {
     throw new Error('The backend returned an unexpected project list.');
   }
+const employees = role === 'manager'
+  ? await fetchBackendEmployees(token)
+  : [];
 
+const allocationLists = await Promise.all(
+  employees.map(employee =>
+    fetchBackendAllocations(employee.id, token)
+  )
+);
+
+const allocations = allocationLists.flat();
+
+const loadedProjects = backendProjects.map(project => {
+  const projectAllocations = allocations
+    .filter(allocation => allocation.projectId === project.id)
+    .map(allocation => ({
+      ...allocation,
+      employee: employees.find(
+        employee => employee.id === allocation.employeeId
+      )?.name ?? `Employee ${allocation.employeeId}`,
+      percent: allocation.allocationPercentage,
+    }));
+
+  return {
+    id: project.id,
+    name: project.projectName,
+    description: project.description ?? '',
+    allocations: projectAllocations,
+    assignedEmployees: [...new Set(
+      projectAllocations.map(allocation => allocation.employee)
+    )].join(', '),
+  };
+});
   return {
     email: claims.sub,
     name: claims.sub,
     role,
     profileStatus: 'Not loaded',
-    employeeCount: 0,
+    employees,
+employeeCount: employees.length,
     available: [],
     unavailable: [],
 
-    // Employee assignments are not connected yet.
-    projects: role === 'manager'
-      ? backendProjects.map(project => ({
-          id: project.id,
-          name: project.projectName,
-          description: project.description ?? '',
-          assignedEmployees: '',
-        }))
-      : [],
+   projects: role === 'manager' ? loadedProjects : [],
   };
 }
 
@@ -364,8 +389,9 @@ export async function deleteBackendProject(id) {
     );
   }
 }
-export async function fetchBackendEmployees() {
-  const token = sessionStorage.getItem(tokenKey);
+export async function fetchBackendEmployees(
+  token = sessionStorage.getItem(tokenKey)
+) {
 
   if (!token) {
     throw new Error('Please sign in again.');
@@ -390,7 +416,11 @@ export async function fetchBackendEmployees() {
     throw new Error('The backend returned an unexpected employee list.');
   }
 
-  return employees;
+  return employees.map(entry => ({
+  ...entry.employee,
+  skills: entry.skills ?? [],
+  training: entry.training ?? [],
+}));
 }
 export async function createBackendEmployee(employee, password) {
   const token = sessionStorage.getItem(tokenKey);
@@ -439,6 +469,115 @@ export async function deleteBackendEmployee(id) {
   if (!response.ok) {
     throw new Error(
       `Could not delete employee (HTTP ${response.status}).`
+    );
+  }
+}
+export async function fetchBackendAllocations(
+  employeeId,
+  token = sessionStorage.getItem(tokenKey)
+) {
+  if (!token) {
+    throw new Error('Please sign in again.');
+  }
+
+  const response = await fetch(
+    `${API_URL}/projects/employees/${employeeId}`,
+    {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+      cache: 'no-store',
+    }
+  );
+
+  if (!response.ok) {
+    throw new Error(
+      `Could not load allocations (HTTP ${response.status}).`
+    );
+  }
+
+  const allocations = await response.json();
+
+  if (!Array.isArray(allocations)) {
+    throw new Error('The backend returned an unexpected allocation list.');
+  }
+
+  return allocations;
+}
+export async function createBackendAllocation(allocation) {
+  const token = sessionStorage.getItem(tokenKey);
+
+  if (!token) {
+    throw new Error('Please sign in again.');
+  }
+
+  const response = await fetch(`${API_URL}/allocations`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({
+      employeeId: allocation.employeeId,
+      projectId: allocation.projectId,
+      startDate: allocation.startDate,
+      endDate: allocation.endDate,
+      allocationPercentage: allocation.allocationPercentage,
+    }),
+  });
+
+  if (!response.ok) {
+    throw new Error(
+      `Could not save allocation (HTTP ${response.status}).`
+    );
+  }
+}
+export async function updateBackendAllocation(allocation) {
+  const token = sessionStorage.getItem(tokenKey);
+
+  if (!token) {
+    throw new Error('Please sign in again.');
+  }
+
+  const response = await fetch(
+    `${API_URL}/projects/${allocation.projectId}` +
+    `/employees/${allocation.employeeId}`,
+    {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify(allocation),
+    }
+  );
+
+  if (!response.ok) {
+    throw new Error(
+      `Could not update allocation (HTTP ${response.status}).`
+    );
+  }
+}
+export async function deleteBackendAllocation(projectId, employeeId) {
+  const token = sessionStorage.getItem(tokenKey);
+
+  if (!token) {
+    throw new Error('Please sign in again.');
+  }
+
+  const response = await fetch(
+    `${API_URL}/projects/${projectId}/employees/${employeeId}`,
+    {
+      method: 'DELETE',
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    }
+  );
+
+  if (!response.ok) {
+    throw new Error(
+      `Could not remove assignment (HTTP ${response.status}).`
     );
   }
 }

@@ -4,7 +4,11 @@ import {
   createBackendProject,
   updateBackendProject,
   deleteBackendProject,
-  getSession
+  getSession,
+  createBackendAllocation,
+updateBackendAllocation,
+  fetchBackendAllocations,
+deleteBackendAllocation
 } from './api.js';
 
 
@@ -102,19 +106,22 @@ if (buildNav) {
   row.append(node('td', allocation == null ? '—' : `${allocation}%`));
 }
 
-      const details = button('View details', () => {
+ const details = button('View details', () => {
   const description =
     project.description || 'No description available.';
-  const startDate = project.startDate || 'Not set';
-  const endDate = project.endDate || 'Not set';
-  const employees =
-    project.assignedEmployees || 'Not set';
+
+  const assignments = (project.allocations ?? []).map(allocation =>
+    `${allocation.employee}: ${allocation.percent}% ` +
+    `(${allocation.startDate || 'Not set'} to ` +
+    `${allocation.endDate || 'Not set'})`
+  );
 
   message(
     project.name,
-    `${description} • Start date: ${startDate} ` +
-    `• End date: ${endDate} ` +
-    `• Assigned employees: ${employees}`
+    `${description} • Assigned employees: ` +
+    (assignments.length
+      ? assignments.join('; ')
+      : 'No saved assignments.')
   );
 });
       details.setAttribute("aria-label", `View details for ${project.name}`);
@@ -238,6 +245,15 @@ const draftPercentages = new Map(
   (existingProject?.allocations ?? []).map(
     ({ employee, percent }) => [employee, String(percent)],
   ),
+  );
+  const draftDates = new Map(
+  (existingProject?.allocations ?? []).map(allocation => [
+    allocation.employee,
+    {
+      startDate: allocation.startDate ?? '',
+      endDate: allocation.endDate ?? '',
+    },
+  ])
 );
 
 const allocationFields = new Map();
@@ -253,16 +269,11 @@ function showAllocationFields() {
   allocationFields.clear();
 
   for (const employee of assignedEmployees) {
-    const remaining = 100 - allocatedPercent(
-      user.projects,
-      employee,
-      existingProject,
-    );
-
+   
     const input = node('input');
     input.type = 'number';
     input.min = '0';
-    input.max = String(Math.max(0, remaining));
+    input.max = '100';
     input.step = '1';
     input.required = true;
     input.value = draftPercentages.get(employee) ?? '0';
@@ -272,13 +283,45 @@ function showAllocationFields() {
     });
 
     const label = node(
-      'label',
-      `Allocation (%) for ${employee} · ${Math.max(0, remaining)}% available for this project`,
-    );
-
+  'label',
+  `Allocation (%) for ${employee}`
+);
     label.append(input);
     allocationSection.append(label);
     allocationFields.set(employee, input);
+    const dates = draftDates.get(employee) ?? {
+  startDate: '',
+  endDate: '',
+};
+draftDates.set(employee, dates);
+
+const startInput = node('input');
+startInput.type = 'date';
+startInput.required = true;
+startInput.value = dates.startDate;
+
+const endInput = node('input');
+endInput.type = 'date';
+endInput.required = true;
+endInput.value = dates.endDate;
+endInput.min = startInput.value;
+
+startInput.addEventListener('input', () => {
+  dates.startDate = startInput.value;
+  endInput.min = startInput.value;
+});
+
+endInput.addEventListener('input', () => {
+  dates.endDate = endInput.value;
+});
+
+const startLabel = node('label', `Start date for ${employee}`);
+startLabel.append(startInput);
+
+const endLabel = node('label', `End date for ${employee}`);
+endLabel.append(endInput);
+
+allocationSection.append(startLabel, endLabel);
   }
 }
 
@@ -337,7 +380,24 @@ assignmentPanel.hidden = false;
     return;
   }
 
-  
+  for (const employeeName of assignedEmployees) {
+  const dates = draftDates.get(employeeName);
+  const percent = Number(draftPercentages.get(employeeName));
+
+  if (
+    !dates?.startDate ||
+    !dates?.endDate ||
+    dates.endDate < dates.startDate ||
+    !Number.isInteger(percent) ||
+    percent < 1 ||
+    percent > 100
+  ) {
+    error.textContent =
+      `For ${employeeName}, enter valid dates and a percentage from 1 to 100.`;
+    error.hidden = false;
+    return;
+  }
+}
 
   save.disabled = true;
 
@@ -349,6 +409,60 @@ assignmentPanel.hidden = false;
 
 if (existingProject) {
   await updateBackendProject(existingProject.id, projectData);
+  const removedEmployeeIds = [...new Set(
+  (existingProject.allocations ?? [])
+    .filter(allocation =>
+      !assignedEmployees.includes(allocation.employee)
+    )
+    .map(allocation => allocation.employeeId)
+)];
+
+for (const employeeId of removedEmployeeIds) {
+  await deleteBackendAllocation(
+    existingProject.id,
+    employeeId
+  );
+}
+  for (const employeeName of assignedEmployees) {
+  const matches = getEmployees(user).filter(
+    employee => employee.name === employeeName
+  );
+
+  if (matches.length !== 1) {
+    throw new Error(
+      `Could not uniquely identify ${employeeName}.`
+    );
+  }
+
+  const employee = matches[0];
+  const dates = draftDates.get(employeeName);
+
+  const savedAllocations =
+    await fetchBackendAllocations(employee.id);
+
+  const previous = savedAllocations.find(
+    allocation => allocation.projectId === existingProject.id
+  );
+
+  const allocation = {
+    employeeId: employee.id,
+    projectId: existingProject.id,
+    startDate: dates.startDate,
+    endDate: dates.endDate,
+    allocationPercentage: Number(
+      draftPercentages.get(employeeName)
+    ),
+  };
+
+  if (previous) {
+    await updateBackendAllocation({
+      ...allocation,
+      allocationId: previous.allocationId,
+    });
+  } else {
+    await createBackendAllocation(allocation);
+  }
+}
 } else {
   await createBackendProject(projectData);
 }
@@ -507,7 +621,7 @@ main.classList.add('dashboard-main', 'capacity-page');
   table.setAttribute('aria-label', 'Employee capacity');
 
   const header = table.createTHead().insertRow();
-  for (const title of ['Employee', 'Allocated', 'Remaining']) {
+  for (const title of ['Employee', 'Projects today', 'Allocated', 'Remaining']) {
     const heading = node('th', title);
     heading.scope = 'col';
     header.append(heading);
@@ -522,9 +636,38 @@ main.classList.add('dashboard-main', 'capacity-page');
 
   const body = table.createTBody();
  for (const employee of employees) {
-  const allocated = allocatedPercent(user.projects, employee);
+ const now = new Date();
+const today =
+  `${now.getFullYear()}-` +
+  `${String(now.getMonth() + 1).padStart(2, '0')}-` +
+  `${String(now.getDate()).padStart(2, '0')}`;
+
+const allocated = user.projects.reduce((total, project) => {
+  return total + (project.allocations ?? [])
+    .filter(allocation =>
+      allocation.employee === employee &&
+      allocation.startDate &&
+      allocation.endDate &&
+      allocation.startDate <= today &&
+      allocation.endDate >= today
+    )
+    .reduce((sum, allocation) => sum + allocation.percent, 0);
+}, 0);
   const remaining = 100 - allocated;
 
+  const projectsToday = user.projects.flatMap(project =>
+  (project.allocations ?? [])
+    .filter(allocation =>
+      allocation.employee === employee &&
+      allocation.startDate &&
+      allocation.endDate &&
+      allocation.startDate <= today &&
+      allocation.endDate >= today
+    )
+    .map(allocation =>
+      `${project.name}: ${allocation.percent}%`
+    )
+);
   const remainingCell = node('td', `${remaining}%`, 'capacity-remaining');
 
   const meter = node('meter', undefined, 'capacity-meter');
@@ -534,12 +677,17 @@ main.classList.add('dashboard-main', 'capacity-page');
   meter.setAttribute('aria-label', `Remaining capacity for ${employee}`);
 
   remainingCell.append(meter);
-
-  body.insertRow().append(
-    node('td', employee),
-    node('td', `${allocated}%`),
-    remainingCell,
-  );
+body.insertRow().append(
+  node('td', employee),
+  node(
+    'td',
+    projectsToday.length
+      ? projectsToday.join('; ')
+      : 'No assignments today'
+  ),
+  node('td', `${allocated}%`),
+  remainingCell,
+);
 
   }
 

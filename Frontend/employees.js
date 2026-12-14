@@ -63,7 +63,15 @@ export function renderEmployees(user, navigation, startOnAdd = false) {
     allPositions.value = '';
     position.append(allPositions);
 
-    const positions = [...new Set(employees.map((employee) => employee.position))];
+    const positions = [...new Set([
+  'Software Engineer',
+  'Developer',
+  'Designer',
+  'QA Engineer',
+  'Project Manager',
+  'Business Analyst',
+  ...employees.map(employee => employee.position).filter(Boolean),
+])];
     for (const name of positions.sort()) {
       const option = node('option', name);
       option.value = name;
