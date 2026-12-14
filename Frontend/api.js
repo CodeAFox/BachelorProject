@@ -1,5 +1,5 @@
-// Set DEMO_MODE to false only after implementing the session API in README.md.
-const DEMO_MODE = true;
+// Login now uses the backend JWT API.
+const DEMO_MODE = false;
 const storageKey = 'workspace-demo-role';
 const demoPassword = 'workspace-demo';
 const employeeSessionKey = 'workspace-demo-employee-email';
@@ -22,15 +22,137 @@ const demos = {
   employee: { role: 'employee', name: 'Alex Morgan', email: 'alex@example.com', position: 'Developer', profileStatus: 'Up to date', projects: projects.slice(0, 2) }
 };
 
-async function request(method, body) {
-  const response = await fetch('/api/session', {
-    method, credentials: 'same-origin', cache: 'no-store',
-    ...(body && { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+const API_URL = 'http://localhost:8080';
+const tokenKey = 'workspace-auth-token';
+
+function readToken(token) {
+  try {
+    const payload = token.split('.')[1];
+    const base64 = payload
+      .replace(/-/g, '+')
+      .replace(/_/g, '/');
+
+    const padded = base64.padEnd(
+      Math.ceil(base64.length / 4) * 4,
+      '='
+    );
+
+    const bytes = Uint8Array.from(
+      atob(padded),
+      character => character.charCodeAt(0)
+    );
+
+    return JSON.parse(new TextDecoder().decode(bytes));
+  } catch {
+    throw new Error('The backend returned an invalid login token.');
+  }
+}
+
+async function loadBackendUser(token) {
+  const claims = readToken(token);
+  const role = String(claims.role ?? '').toLowerCase();
+
+  if (
+    !claims.sub ||
+    !Number.isFinite(claims.exp) ||
+    claims.exp * 1000 <= Date.now() ||
+    !['manager', 'employee'].includes(role)
+  ) {
+    sessionStorage.removeItem(tokenKey);
+    return null;
+  }
+
+  // This authenticated request lets the backend validate the token.
+  const response = await fetch(`${API_URL}/projects`, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+    cache: 'no-store',
   });
-  if (response.status === 401 && method === 'GET') return null;
-  if (response.status === 401 && method === 'POST') throw new Error('Email or password is incorrect.');
-  if (!response.ok) throw new Error('Workspace is unavailable. Please try again.');
-  return response.status === 204 ? null : response.json();
+
+  if (response.status === 401) {
+    sessionStorage.removeItem(tokenKey);
+    return null;
+  }
+
+  if (!response.ok) {
+    throw new Error(
+      `Could not load projects (HTTP ${response.status}).`
+    );
+  }
+
+  const backendProjects = await response.json();
+
+  if (!Array.isArray(backendProjects)) {
+    throw new Error('The backend returned an unexpected project list.');
+  }
+
+  return {
+    email: claims.sub,
+    name: claims.sub,
+    role,
+    profileStatus: 'Not loaded',
+    employeeCount: 0,
+    available: [],
+    unavailable: [],
+
+    // Employee assignments are not connected yet.
+    projects: role === 'manager'
+      ? backendProjects.map(project => ({
+          id: project.id,
+          name: project.projectName,
+          description: project.description ?? '',
+          assignedEmployees: '',
+        }))
+      : [],
+  };
+}
+
+async function request(method, body) {
+  if (method === 'DELETE') {
+    // The backend uses stateless JWTs: sign out locally.
+    sessionStorage.removeItem(tokenKey);
+    sessionStorage.removeItem(storageKey);
+    sessionStorage.removeItem(employeeSessionKey);
+    return null;
+  }
+
+  if (method === 'GET') {
+    const token = sessionStorage.getItem(tokenKey);
+    return token ? loadBackendUser(token) : null;
+  }
+
+  const response = await fetch(`${API_URL}/auth/login`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      username: body.email.trim(),
+      password: body.password,
+    }),
+  });
+
+  if (response.status === 401 || response.status === 403) {
+    throw new Error('Email or password is incorrect.');
+  }
+
+  if (!response.ok) {
+    throw new Error(
+      `Login failed (HTTP ${response.status}).`
+    );
+  }
+
+  // The backend returns the token as plain text.
+  const token = (await response.text()).trim();
+  const user = await loadBackendUser(token);
+
+  if (!user) {
+    throw new Error('Your session is invalid. Please sign in again.');
+  }
+
+  sessionStorage.setItem(tokenKey, token);
+  return user;
 }
 export function getCreatedDemoEmployees() {
   return [...createdEmployeeAccounts.values()].map(({ user }) => user);
@@ -167,4 +289,106 @@ export async function signOut() {
 
   sessionStorage.removeItem(storageKey);
   sessionStorage.removeItem(employeeSessionKey);
+}
+export async function createBackendProject(project) {
+  const token = sessionStorage.getItem(tokenKey);
+
+  if (!token) {
+    throw new Error('Please sign in again.');
+  }
+
+  const response = await fetch(`${API_URL}/projects`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({
+      projectName: project.name,
+      description: project.description,
+    }),
+  });
+
+  if (!response.ok) {
+    throw new Error(
+      `Could not save project (HTTP ${response.status}).`
+    );
+  }
+
+  
+}
+export async function updateBackendProject(id, project) {
+  const token = sessionStorage.getItem(tokenKey);
+
+  if (!token) {
+    throw new Error('Please sign in again.');
+  }
+
+  const response = await fetch(`${API_URL}/projects/${id}`, {
+    method: 'PUT',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({
+      projectName: project.name,
+      description: project.description,
+    }),
+  });
+
+  if (!response.ok) {
+    throw new Error(
+      `Could not update project (HTTP ${response.status}).`
+    );
+  }
+
+  return response.json();
+}
+export async function deleteBackendProject(id) {
+  const token = sessionStorage.getItem(tokenKey);
+
+  if (!token) {
+    throw new Error('Please sign in again.');
+  }
+
+  const response = await fetch(`${API_URL}/projects/${id}`, {
+    method: 'DELETE',
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  if (!response.ok) {
+    throw new Error(
+      `Could not delete project (HTTP ${response.status}).`
+    );
+  }
+}
+export async function fetchBackendEmployees() {
+  const token = sessionStorage.getItem(tokenKey);
+
+  if (!token) {
+    throw new Error('Please sign in again.');
+  }
+
+  const response = await fetch(`${API_URL}/employees`, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+    cache: 'no-store',
+  });
+
+  if (!response.ok) {
+    throw new Error(
+      `Could not load employees (HTTP ${response.status}).`
+    );
+  }
+
+  const employees = await response.json();
+
+  if (!Array.isArray(employees)) {
+    throw new Error('The backend returned an unexpected employee list.');
+  }
+
+  return employees;
 }

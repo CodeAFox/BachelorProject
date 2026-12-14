@@ -39,7 +39,7 @@ public class ProjectController
    * @return The {@link Project} that was retrieved
    */
   @GetMapping("/projects/{id}")
-  public Project getProject(@PathVariable int id)
+  public Project getProject(@PathVariable("id") int id)
   {
     return manager.getProjectManager().getProject(id);
   }
@@ -66,7 +66,7 @@ public class ProjectController
    * @param id The ID of the {@link Project} that needs to be deleted
    */
   @DeleteMapping("/projects/{id}")
-  public void deleteProject(@PathVariable int id)
+  public void deleteProject(@PathVariable("id") int id)
   {
     manager.getProjectManager().deleteProject(id);
   }
@@ -78,7 +78,7 @@ public class ProjectController
    * @return The edited version of the {@link Project} from the database
    */
   @PutMapping("/projects/{id}")
-  public Project editProject(@PathVariable int id, @RequestBody Project edited)
+  public Project editProject(@PathVariable("id") int id, @RequestBody Project edited)
   {
     return manager.getProjectManager().editProject(id, edited);
   }

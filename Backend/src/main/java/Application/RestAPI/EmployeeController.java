@@ -34,7 +34,7 @@ public class EmployeeController
    * @return The retrieved {@link Employee}
    */
   @GetMapping("/employees/{id}")
-  public Employee getEmployee(@PathVariable int id)
+  public Employee getEmployee(@PathVariable("id") int id)
   {
     return manager.getEmployeeManager().getEmployee(id);
   }
@@ -59,13 +59,13 @@ public class EmployeeController
    * @param id The ID of the {@link Employee} to be deleted
    */
   @DeleteMapping("/employees/{id}")
-  public void deleteEmployee(@PathVariable int id)
+  public void deleteEmployee(@PathVariable("id") int id)
   {
     manager.getEmployeeManager().deleteEmployee(id);
   }
 
   @PutMapping("employees/{id}")
-  public Employee editEmployee(@PathVariable int id, @RequestBody Employee employee)
+  public Employee editEmployee(@PathVariable("id") int id, @RequestBody Employee employee)
   {
     return manager.getEmployeeManager().editEmployee(id, employee);
   }

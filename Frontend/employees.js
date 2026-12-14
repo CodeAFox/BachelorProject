@@ -1,6 +1,7 @@
 import { button, node, shell } from './ui.js';
 import {checkInitialPassword, createDemoEmployeeAccount, getCreatedDemoEmployees } from './api.js';
 import { renderProfileSelections } from './MyProfile.js';
+import { fetchBackendEmployees } from './api.js';
 
 const demoEmployees = [
   { name: 'Alex Morgan', email: 'alex@example.com', position: 'Developer' },
@@ -346,6 +347,28 @@ password.removeAttribute('aria-invalid');
     });
   }
 
-  if (startOnAdd) showAddEmployee();
-  else showDirectory();
+  async function loadEmployees() {
+  const main = openPage('Employees');
+  main.append(node('p', 'Loading employees…'));
+
+  try {
+    const employees = await fetchBackendEmployees();
+
+    currentUser = {
+      ...currentUser,
+      employees,
+      employeeCount: employees.length,
+    };
+
+    if (startOnAdd) showAddEmployee();
+    else showDirectory();
+  } catch (problem) {
+    main.replaceChildren(
+      node('p', problem.message, 'error'),
+      button('Try again', loadEmployees),
+    );
+  }
+}
+
+loadEmployees();
 }

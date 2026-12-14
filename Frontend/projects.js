@@ -1,6 +1,11 @@
 import { button, message, node, shell } from "./ui.js";
 import { getEmployees } from './employees.js';
-import { saveDemoProjects } from './api.js';
+import {
+  createBackendProject,
+  updateBackendProject,
+  deleteBackendProject,
+  getSession
+} from './api.js';
 
 
 export function renderProjects(user, onBack, onUpdate, buildNav) {
@@ -127,6 +132,44 @@ if (isManager && onUpdate) {
 
   edit.setAttribute('aria-label', `Edit ${project.name}`);
   actionCell.append(edit);
+  const remove = button('Delete', async () => {
+  if (remove.disabled) return;
+
+  if (!window.confirm(`Delete "${project.name}"?`)) return;
+
+  remove.disabled = true;
+
+  try {
+    await deleteBackendProject(project.id);
+  } catch (problem) {
+    message('Could not delete project', problem.message);
+    remove.disabled = false;
+    return;
+  }
+
+  try {
+    const updatedUser = await getSession();
+
+    if (!updatedUser) {
+      throw new Error('Please sign in again.');
+    }
+
+    renderProjects(
+      updatedUser,
+      () => onUpdate(updatedUser),
+      onUpdate,
+      buildNav,
+    );
+  } catch (problem) {
+    message(
+      'Project deleted',
+      `Refreshing failed. ${problem.message} Reload the page.`,
+    );
+  }
+});
+
+remove.setAttribute('aria-label', `Delete ${project.name}`);
+actionCell.append(remove);
 }
     }
 
@@ -266,45 +309,61 @@ form.append(
   actions,
 );
   main.append(form);
+assignmentPanel.hidden = true;
+  form.addEventListener('submit', async event => {
+  event.preventDefault();
 
-  form.addEventListener('submit', event => {
-    event.preventDefault();
+  if (save.disabled) return;
 
-    const name = nameInput.value.trim();
+  error.hidden = true;
 
-    if (!name) {
-      error.textContent = 'Enter a project name.';
-      error.hidden = false;
-      nameInput.focus();
-      return;
-    }
-   const allocations = [...allocationFields].map(([employee, input]) => ({
-  employee,
-  percent: input.valueAsNumber,
-}));
+  const name = nameInput.value.trim();
 
-if (allocations.length === 0) {
-  allocations.push({ employee: user.name, percent: 0 });
-}
-   const updatedProject = {
-  ...existingProject,
+  if (!name) {
+    error.textContent = 'Enter a project name.';
+    error.hidden = false;
+    nameInput.focus();
+    return;
+  }
+
+  
+
+  save.disabled = true;
+
+  try {
+   const projectData = {
   name,
-     description: descriptionInput.value.trim(),
-    allocations,
-    assignedEmployees: assignedEmployees.length
-    ? assignedEmployees.join(', ')
-    : user.name,
+  description: descriptionInput.value.trim()
 };
 
-const projects = [...user.projects];
 if (existingProject) {
-  projects[projectIndex] = updatedProject;
+  await updateBackendProject(existingProject.id, projectData);
 } else {
-  projects.push(updatedProject);
+  await createBackendProject(projectData);
 }
-saveDemoProjects(projects);
-onSave({ ...user, projects });
-  });
+  } catch (problem) {
+    error.textContent = problem.message;
+    error.hidden = false;
+    save.disabled = false;
+    return;
+  }
+
+  // Creation succeeded. Keep saving disabled to prevent duplicates.
+  try {
+    const updatedUser = await getSession();
+
+    if (!updatedUser) {
+      throw new Error('Please sign in again.');
+    }
+
+    onSave(updatedUser);
+  } catch (problem) {
+    error.textContent =
+      `Project saved, but refreshing failed. ${problem.message} ` +
+      'Reload the page; do not create it again.';
+    error.hidden = false;
+  }
+});
 }
 
 const demoEmployees = [
