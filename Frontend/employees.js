@@ -1,7 +1,7 @@
 import { button, node, shell } from './ui.js';
-import {checkInitialPassword, createDemoEmployeeAccount, getCreatedDemoEmployees } from './api.js';
+import {checkInitialPassword, createBackendEmployee, getCreatedDemoEmployees } from './api.js';
 import { renderProfileSelections } from './MyProfile.js';
-import { fetchBackendEmployees } from './api.js';
+import { fetchBackendEmployees, deleteBackendEmployee } from './api.js';
 
 const demoEmployees = [
   { name: 'Alex Morgan', email: 'alex@example.com', position: 'Developer' },
@@ -110,7 +110,47 @@ export function renderEmployees(user, navigation, startOnAdd = false) {
         const view = button('View profile', () => showProfile(employee));
         view.setAttribute('aria-label', `View profile for ${employee.name}`);
         row.append(node('td', employee.name), node('td', employee.position));
-        row.insertCell().append(view);
+        const actionCell = row.insertCell();
+actionCell.append(view);
+
+// Keep manager accounts out of this employee-delete flow.
+if (employee.role === 'EMPLOYEE') {
+  const remove = button('Delete', async () => {
+    if (remove.disabled) return;
+
+    if (!window.confirm(`Delete "${employee.name}"?`)) return;
+
+    remove.disabled = true;
+
+    try {
+      await deleteBackendEmployee(employee.id);
+    } catch (problem) {
+      window.alert(problem.message);
+      remove.disabled = false;
+      return;
+    }
+
+    try {
+      const updatedEmployees = await fetchBackendEmployees();
+
+      currentUser = {
+        ...currentUser,
+        employees: updatedEmployees,
+        employeeCount: updatedEmployees.length,
+      };
+
+      showDirectory();
+    } catch (problem) {
+      window.alert(
+        `Employee deleted, but refreshing failed. ${problem.message} ` +
+        'Reload the page.'
+      );
+    }
+  });
+
+  remove.setAttribute('aria-label', `Delete ${employee.name}`);
+  actionCell.append(remove);
+}
       }
 
       if (matches.length === 0) {
@@ -269,9 +309,17 @@ placeholder.disabled = true;
 placeholder.selected = true;
 position.append(placeholder);
 
-const positions = [...new Set(
-  getEmployees(currentUser).map((employee) => employee.position),
-)].sort();
+const positions = [...new Set([
+  'Software Engineer',
+  'Developer',
+  'Designer',
+  'QA Engineer',
+  'Project Manager',
+  'Business Analyst',
+  ...getEmployees(currentUser)
+    .map((employee) => employee.position)
+    .filter(Boolean),
+])].sort();
 
 for (const name of positions) {
   const option = node('option', name);
@@ -294,8 +342,10 @@ form.append(positionLabel);
     form.append(error, actions);
     main.append(form);
 
-    form.addEventListener('submit', (event) => {
+    form.addEventListener('submit', async (event) => {
         event.preventDefault();
+        if (save.disabled) return;
+error.hidden = true;
         if (checkInitialPassword(password.value).some(({ passed }) => !passed)) {
   passwordError.textContent = 'Password too weak';
   passwordError.hidden = false;
@@ -322,27 +372,42 @@ password.removeAttribute('aria-invalid');
       }
 
       if (employees.some((existing) =>
-        existing.email.toLowerCase() === employee.email ||
+        (existing.email ?? '').toLowerCase() === employee.email ||
         existing.name.toLowerCase() === employee.name.toLowerCase(),
       )) {
         error.textContent = 'An employee with that name or email already exists.';
         error.hidden = false;
         return;
         }
-        try {
-          createDemoEmployeeAccount(employee, password.value);
-          } catch (failure) {
-          error.textContent = failure.message;
-          error.hidden = false;
-         return;
-          }
+        save.disabled = true;
 
-      currentUser = {
-        ...currentUser,
-        employees: [...employees, employee],
-        employeeCount: employees.length + 1,
-      };
+try {
+  await createBackendEmployee(employee, password.value);
+} catch (failure) {
+  error.textContent = failure.message;
+  error.hidden = false;
+  save.disabled = false;
+  return;
+}
 
+password.value = '';
+
+try {
+  const updatedEmployees = await fetchBackendEmployees();
+
+  currentUser = {
+    ...currentUser,
+    employees: updatedEmployees,
+    employeeCount: updatedEmployees.length,
+  };
+
+  showDirectory();
+} catch (failure) {
+  error.textContent =
+    `Employee created, but refreshing failed. ${failure.message} ` +
+    'Reload the page; do not create the account again.';
+  error.hidden = false;
+}
       showDirectory();
     });
   }

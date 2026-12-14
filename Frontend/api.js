@@ -392,3 +392,53 @@ export async function fetchBackendEmployees() {
 
   return employees;
 }
+export async function createBackendEmployee(employee, password) {
+  const token = sessionStorage.getItem(tokenKey);
+
+  if (!token) {
+    throw new Error('Please sign in again.');
+  }
+
+  const response = await fetch(`${API_URL}/auth/addNewEmployee`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({
+      employee: {
+        name: employee.name,
+        position: employee.position,
+        role: 'EMPLOYEE',
+      },
+      email: employee.email,
+      password,
+    }),
+  });
+
+  if (!response.ok) {
+    throw new Error(
+      `Could not create employee (HTTP ${response.status}).`
+    );
+  }
+}
+export async function deleteBackendEmployee(id) {
+  const token = sessionStorage.getItem(tokenKey);
+
+  if (!token) {
+    throw new Error('Please sign in again.');
+  }
+
+  const response = await fetch(`${API_URL}/employees/${id}`, {
+    method: 'DELETE',
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  if (!response.ok) {
+    throw new Error(
+      `Could not delete employee (HTTP ${response.status}).`
+    );
+  }
+}
