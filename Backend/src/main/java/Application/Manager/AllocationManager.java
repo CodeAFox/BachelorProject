@@ -7,12 +7,9 @@ import Application.Manager.Interface.IAllocationManager;
 
 import java.time.DayOfWeek;
 import java.time.LocalDate;
-import java.time.temporal.TemporalAdjuster;
 import java.time.temporal.TemporalAdjusters;
-import java.time.temporal.WeekFields;
-import java.util.Date;
 import java.util.List;
-import java.util.Locale;
+import java.util.Optional;
 
 public class AllocationManager implements IAllocationManager
 {
@@ -24,10 +21,20 @@ public class AllocationManager implements IAllocationManager
   }
   @Override public void addEmployeeToProject(Allocation allocation)
   {
-    if(allocation.getAllocationPercentage() + getAllocationPercentageForEmployeeForCurrentWeek(allocation.getEmployeeId()) > 100)
+    LocalDate beginning = allocation.getStartDate();
+
+    while (beginning.isBefore(allocation.getEndDate().plusDays(1)))
     {
-      throw new AllocationExceedsHundredPercentException("");
+      if(allocation.getAllocationPercentage() +
+          getAllocationPercentageForList(getProjectsForWeek(
+              dbs.getAllocationDAO().getAllAllocationForEmployee(allocation.getEmployeeId()), Optional.of(beginning))) > 100)
+      {
+        throw new AllocationExceedsHundredPercentException("");
+      }
+      beginning = beginning.plusDays(1);
     }
+
+
 
     dbs.getAllocationDAO().addEmployeeToProject(allocation);
   }
@@ -58,17 +65,27 @@ public class AllocationManager implements IAllocationManager
   @Override public int getAllocationPercentageForEmployeeForCurrentWeek(int employeeId)
   {
     return getAllocationPercentageForList(
-        getProjectsForThisWeek(
-            dbs.getAllocationDAO().getAllAllocationForEmployee(employeeId)));
+        getProjectsForWeek(
+            dbs.getAllocationDAO().getAllAllocationForEmployee(employeeId), Optional.empty()));
   }
 
-  private List<Allocation> getProjectsForThisWeek(List<Allocation> allocations)
+  private List<Allocation> getProjectsForWeek(List<Allocation> allocations, Optional<LocalDate> weekIndicator)
   {
     LocalDate startOfWeek = LocalDate.now().with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
     LocalDate endOfWeek = LocalDate.now().with(TemporalAdjusters.nextOrSame(DayOfWeek.SUNDAY));
 
-    return allocations.stream().filter(allocation -> allocation.getStartDate().isBefore(startOfWeek)
-        && allocation.getEndDate().isAfter(endOfWeek))
+    if(weekIndicator.isPresent())
+    {
+      startOfWeek = weekIndicator.get().with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
+      endOfWeek = weekIndicator.get().with(TemporalAdjusters.nextOrSame(DayOfWeek.SUNDAY));
+    }
+
+    LocalDate finalStartOfWeek = startOfWeek;
+    LocalDate finalEndOfWeek = endOfWeek;
+
+    return allocations.stream().filter(allocation -> allocation.getStartDate().isBefore(
+            finalStartOfWeek)
+            && allocation.getEndDate().isAfter(finalEndOfWeek))
         .toList();
   }
 
