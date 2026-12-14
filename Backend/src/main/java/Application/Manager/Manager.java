@@ -1,6 +1,7 @@
 package Application.Manager;
 
 import Application.Database.DatabaseManager;
+import Application.Manager.Interface.IAllocationManager;
 import Application.Manager.Interface.IEmployeeManager;
 import Application.Manager.Interface.IProjectManager;
 import Application.Security.Configuration.SecurityConfig;
@@ -21,6 +22,7 @@ public class Manager
 {
   private final IProjectManager projectManager;
   private final IEmployeeManager employeeManager;
+  private final IAllocationManager allocationManager;
   @Autowired
   private AuthUserDetailsManager authUserDetailsManager;
   @Getter(AccessLevel.NONE)
@@ -36,5 +38,6 @@ public class Manager
 
     projectManager = new ProjectManager(dbs);
     employeeManager = new EmployeeManager(dbs);
+    allocationManager = new AllocationManager(dbs);
   }
 }
