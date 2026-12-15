@@ -38,4 +38,5 @@ public interface IAllocationDAO
    * @param projectId The ID of the {@link Application.Entities.Base.Project}
    */
   void deleteAllocationForEmployee(int employeeId, int projectId);
+  void deleteAllAllocationsForProject(int projectId);
 }
