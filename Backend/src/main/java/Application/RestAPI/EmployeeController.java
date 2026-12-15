@@ -50,9 +50,9 @@ public class EmployeeController
    */
   @GetMapping("/employees")
   public List<EmployeeSkillAndTraining> getAllEmployees(
-      @RequestParam(value = "nameFilter", required = false)
+      @RequestParam(name = "nameFilter", required = false)
       String nameFilter,
-      @RequestParam(value = "positionFilter", required = false)
+      @RequestParam(name = "positionFilter", required = false)
       String positionFilter
   )
   {
