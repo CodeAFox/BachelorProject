@@ -50,11 +50,16 @@ public class EmployeeController
    */
   @GetMapping("/employees")
   public List<EmployeeSkillAndTraining> getAllEmployees(
-      @PathVariable(required = false) String nameFilter,
-      @PathVariable(required = false) String positionFilter
+      @RequestParam(value = "nameFilter", required = false)
+      String nameFilter,
+      @RequestParam(value = "positionFilter", required = false)
+      String positionFilter
   )
   {
-    return manager.getEmployeeManager().getAllEmployees(Optional.ofNullable(nameFilter), Optional.ofNullable(positionFilter));
+    return manager.getEmployeeManager().getAllEmployees(
+        Optional.ofNullable(nameFilter),
+        Optional.ofNullable(positionFilter)
+    );
   }
 
   /**

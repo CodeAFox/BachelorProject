@@ -54,7 +54,7 @@ public class ProjectController
    */
   @GetMapping("/projects")
   public List<Project> getAllProjects(
-      @PathVariable(required = false) String projectNameFilter
+      @RequestParam(value = "projectNameFilter", required = false) String projectNameFilter
   )
   {
     return manager.getProjectManager().getAllProjects(Optional.ofNullable(projectNameFilter));

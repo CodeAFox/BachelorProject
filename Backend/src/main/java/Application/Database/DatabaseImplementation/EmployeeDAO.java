@@ -87,7 +87,7 @@ public class EmployeeDAO implements IEmployeeDAO
     {
         List<Employee> employees = new ArrayList<>();
 
-        String sql = "SELECT employee_id, name, position, salary, role FROM employee";
+        String sql = "SELECT employee_id, email, name, position, salary, role FROM employee";
 
         try (Connection connection = DatabaseConnection.getConnection();
             PreparedStatement statement = connection.prepareStatement(sql);

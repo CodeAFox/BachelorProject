@@ -1,6 +1,6 @@
 package Application.Database;
 
-import Application.Database.InMemory.*;
+import Application.Database.DatabaseImplementation.*;
 import Application.Database.Interface.*;
 import lombok.Getter;
 import org.springframework.stereotype.Repository;
@@ -20,10 +20,10 @@ public class DatabaseManager
 
   public DatabaseManager()
   {
-    projectDAO = new InMemoryProjectDAO();
-    employeeDAO = InMemoryEmployeeDAO.getInstance();
-    skillDAO = InMemorySkillDAO.getInstance();
-    trainingDAO = InMemoryTrainingDAO.getInstance();
-    allocationDAO = InMemoryAllocationDAO.getInstance();
+    projectDAO = new ProjectDAO();
+    employeeDAO = new EmployeeDAO();
+    skillDAO = new SkillDAO();
+    trainingDAO = new TrainingDAO();
+    allocationDAO = new AllocationDAO();
   }
 }
