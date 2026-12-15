@@ -141,7 +141,9 @@ const loadedProjects = backendProjects.map(project => {
     email: claims.sub,
     id: currentEmployee.id,
 name: currentEmployee.name,
-position: currentEmployee.position,
+    position: currentEmployee.position,
+skills: currentEmployee.skills ?? [],
+training: currentEmployee.training ?? [],
     role,
     profileStatus: 'Not loaded',
     employees,
@@ -602,5 +604,32 @@ export async function deleteBackendAllocation(projectId, employeeId) {
     throw new Error(
       `Could not remove assignment (HTTP ${response.status}).`
     );
+  }
+}
+export async function requestBackendProfile(path, method = 'GET', body) {
+  const token = sessionStorage.getItem(tokenKey);
+
+  const response = await fetch(`${API_URL}${path}`, {
+    method,
+    headers: {
+      Authorization: `Bearer ${token}`,
+      ...(body !== undefined && {
+        'Content-Type': 'application/json',
+      }),
+    },
+    ...(body !== undefined && {
+      body: JSON.stringify(body),
+    }),
+  });
+
+  if (!response.ok) {
+    throw new Error(
+      `Could not ${method === 'GET' ? 'load' : 'save'} profile changes ` +
+      `(HTTP ${response.status}).`
+    );
+  }
+
+  if (method === 'GET') {
+    return response.json();
   }
 }

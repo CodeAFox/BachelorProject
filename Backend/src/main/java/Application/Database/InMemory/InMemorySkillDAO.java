@@ -43,12 +43,33 @@ public class InMemorySkillDAO implements ISkillDAO
    * @param employeeId The ID of the {@link Employee}
    * @param skill The {@link Skill} to be added to {@link Employee}
    */
-  @Override public void addSkillToEmployee(int employeeId, Skill skill)
+  @Override
+  public void addSkillToEmployee(int employeeId, Skill skill)
   {
-    employees.stream().filter(employee -> employee.getEmployee().getId() == employeeId)
-        .findFirst().orElseThrow()
-        .getSkills().add(skill);
+    EmployeeSkillAndTraining employee = employees.stream()
+            .filter(entry -> entry.getEmployee().getId() == employeeId)
+            .findFirst()
+            .orElse(null);
 
+    if (employee == null)
+    {
+      employee = new EmployeeSkillAndTraining(
+              InMemoryEmployeeDAO.getInstance().getEmployee(employeeId),
+              new ArrayList<>(),
+              new ArrayList<>()
+      );
+      employees.add(employee);
+    }
+
+    List<Skill> skills = new ArrayList<>(employee.getSkills());
+
+    skill.setId(skills.stream()
+            .mapToInt(Skill::getId)
+            .max()
+            .orElse(0) + 1);
+
+    skills.add(skill);
+    employee.setSkills(skills);
   }
 
   /**
