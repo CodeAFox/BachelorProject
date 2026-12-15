@@ -550,7 +550,12 @@ export async function createBackendAllocation(allocation) {
       allocationPercentage: allocation.allocationPercentage,
     }),
   });
-
+if (response.status === 409) {
+  throw new Error(
+    'This assignment would exceed 100% allocation during the selected dates. ' +
+    'Reduce the percentage or choose different dates.'
+  );
+}
   if (!response.ok) {
     throw new Error(
       `Could not save allocation (HTTP ${response.status}).`
@@ -576,7 +581,12 @@ export async function updateBackendAllocation(allocation) {
       body: JSON.stringify(allocation),
     }
   );
-
+if (response.status === 409) {
+  throw new Error(
+    'This assignment would exceed 100% allocation during the selected dates. ' +
+    'Reduce the percentage or choose different dates.'
+  );
+}
   if (!response.ok) {
     throw new Error(
       `Could not update allocation (HTTP ${response.status}).`

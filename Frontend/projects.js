@@ -439,9 +439,10 @@ for (const employeeId of removedEmployeeIds) {
     existingProject.id,
     employeeId
   );
-  }
-  
-  for (const employeeName of assignedEmployees) {
+}
+} // End existing-project removal logic
+
+for (const employeeName of assignedEmployees) {
   const matches = getEmployees(user).filter(
     employee => employee.name === employeeName
   );
@@ -480,7 +481,6 @@ for (const employeeId of removedEmployeeIds) {
     await createBackendAllocation(allocation);
   }
 }
-} 
   } catch (problem) {
     const creationUncertain =
   creationAttempted && savedProjectId === null;
