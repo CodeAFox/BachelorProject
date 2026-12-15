@@ -25,8 +25,8 @@ public class ManagerTest
       manager.getEmployeeManager().deleteEmployee(0);
     }
 
-    testProject = new Project("Test", "This is a test project.");
-    testEmployee = new Employee(1, "Jane Doe", "Test position", 30, Role.EMPLOYEE);
+    testProject = new Project(0,"Test", "This is a test project.");
+    testEmployee = new Employee(1, "janedoe@gmail.com", "Jane Doe", "Test position", 30, Role.EMPLOYEE);
     testEmployeeDTO = new EmployeeAuthenticationDTO(testEmployee, "janedoe@gmail.com", "test");
   }
 
@@ -71,9 +71,9 @@ public class ManagerTest
   public void filteringProjectNameReturnsCorrectProjects()
   {
     //Arrange
-    manager.getProjectManager().addProject(new Project("Test", "This is a test"));
-    manager.getProjectManager().addProject(new Project("Holidays", "This is a test"));
-    manager.getProjectManager().addProject(new Project("Tessa", "This is a test"));
+    manager.getProjectManager().addProject(new Project(0,"Test", "This is a test"));
+    manager.getProjectManager().addProject(new Project(0,"Holidays", "This is a test"));
+    manager.getProjectManager().addProject(new Project(0,"Tessa", "This is a test"));
 
     //Assert
     Assertions.assertEquals(2, manager.getProjectManager().getAllProjects(Optional.of("Tes")).size());
@@ -86,9 +86,9 @@ public class ManagerTest
   public void filteringProjectNamesDisregardsCapitalization()
   {
     // Arrange
-    manager.getProjectManager().addProject(new Project("Test", "This is a test"));
-    manager.getProjectManager().addProject(new Project("Holidays", "This is a test"));
-    manager.getProjectManager().addProject(new Project("tessa", "This is a test"));
+    manager.getProjectManager().addProject(new Project(0,"Test", "This is a test"));
+    manager.getProjectManager().addProject(new Project(0,"Holidays", "This is a test"));
+    manager.getProjectManager().addProject(new Project(0,"tessa", "This is a test"));
 
     // Assert
     Assertions.assertEquals(2, manager.getProjectManager().getAllProjects(Optional.of("tes")).size());
@@ -114,7 +114,7 @@ public class ManagerTest
 
     // Assert
     Assertions.assertDoesNotThrow(()->
-        manager.getProjectManager().editProject(0, new Project("test", "under test")));
+        manager.getProjectManager().editProject(0, new Project(0,"test", "under test")));
   }
 
   @Test
@@ -146,7 +146,7 @@ public class ManagerTest
   {
     // Arrange
     manager.getEmployeeManager().addEmployee(testEmployeeDTO);
-    manager.getEmployeeManager().addEmployee(new EmployeeAuthenticationDTO(new Employee(2, "John Doe", "Manager", 50.5f, Role.MANAGER), "johndoe@gmail.com", "testpassword"));
+    manager.getEmployeeManager().addEmployee(new EmployeeAuthenticationDTO(new Employee(2, "johndoe@gmail.com", "John Doe", "Manager", 50.5f, Role.MANAGER), "johndoe@gmail.com", "testpassword"));
 
     // Assert
     Assertions.assertEquals(2, manager.getEmployeeManager().getAllEmployees(Optional.empty(), Optional.empty()).size());
@@ -157,8 +157,8 @@ public class ManagerTest
   {
     // Arrange
     manager.getEmployeeManager().addEmployee(testEmployeeDTO);
-    manager.getEmployeeManager().addEmployee(new EmployeeAuthenticationDTO(new Employee(2, "John Doe", "Manager", 50.5f, Role.MANAGER), "johndoe@gmail.com", "passssssss"));
-    manager.getEmployeeManager().addEmployee(new EmployeeAuthenticationDTO(new Employee(3, "Test Testington", "Doe manager", 23, Role.MANAGER), "testtestington@gmail.com", "gjsehg"));
+    manager.getEmployeeManager().addEmployee(new EmployeeAuthenticationDTO(new Employee(2, "johndoe@gmail.com", "John Doe", "Manager", 50.5f, Role.MANAGER), "johndoe@gmail.com", "passssssss"));
+    manager.getEmployeeManager().addEmployee(new EmployeeAuthenticationDTO(new Employee(3, "testtestington@gmail.com", "Test Testington", "Doe manager", 23, Role.MANAGER), "testtestington@gmail.com", "gjsehg"));
 
     // Assert
     Assertions.assertEquals(1, manager.getEmployeeManager().getAllEmployees(Optional.of("John Doe"), Optional.empty()).size());
@@ -169,8 +169,8 @@ public class ManagerTest
   {
     // Arrange
     manager.getEmployeeManager().addEmployee(testEmployeeDTO);
-    manager.getEmployeeManager().addEmployee(new EmployeeAuthenticationDTO(new Employee(2, "John Doe", "Manager", 50.5f, Role.MANAGER), "johndoe@gmail.com", "passssssss"));
-    manager.getEmployeeManager().addEmployee(new EmployeeAuthenticationDTO(new Employee(3, "Test Testington", "Doe Manager", 23, Role.MANAGER), "testtestington@gmail.com", "gjsehg"));
+    manager.getEmployeeManager().addEmployee(new EmployeeAuthenticationDTO(new Employee(2, "johndoe@gmail.com", "John Doe", "Manager", 50.5f, Role.MANAGER), "johndoe@gmail.com", "passssssss"));
+    manager.getEmployeeManager().addEmployee(new EmployeeAuthenticationDTO(new Employee(3, "testtestington@gmail.com", "Test Testington", "Doe Manager", 23, Role.MANAGER), "testtestington@gmail.com", "gjsehg"));
 
     // Assert
     Assertions.assertEquals(1, manager.getEmployeeManager().getAllEmployees(Optional.empty(), Optional.of("Doe Manager")).size());
@@ -181,8 +181,8 @@ public class ManagerTest
   {
     // Arrange
     manager.getEmployeeManager().addEmployee(testEmployeeDTO);
-    manager.getEmployeeManager().addEmployee(new EmployeeAuthenticationDTO(new Employee(2, "John Doe", "Manager", 50.5f, Role.MANAGER), "johndoe@gmail.com", "passssssss"));
-    manager.getEmployeeManager().addEmployee(new EmployeeAuthenticationDTO(new Employee(3, "Test Testington", "Doe Manager", 23, Role.MANAGER), "testtestington@gmail.com", "gjsehg"));
+    manager.getEmployeeManager().addEmployee(new EmployeeAuthenticationDTO(new Employee(2, "johndoe@gmail.com", "John Doe", "Manager", 50.5f, Role.MANAGER), "johndoe@gmail.com", "passssssss"));
+    manager.getEmployeeManager().addEmployee(new EmployeeAuthenticationDTO(new Employee(3, "testtestington@gmail.com", "Test Testington", "Doe Manager", 23, Role.MANAGER), "testtestington@gmail.com", "gjsehg"));
 
     // Assert
     Assertions.assertEquals(1, manager.getEmployeeManager().getAllEmployees(Optional.of("Doe"), Optional.of("Manager")).size());
@@ -193,8 +193,8 @@ public class ManagerTest
   {
     // Arrange
     manager.getEmployeeManager().addEmployee(testEmployeeDTO);
-    manager.getEmployeeManager().addEmployee(new EmployeeAuthenticationDTO(new Employee(2, "John Doe", "Manager", 50.5f, Role.MANAGER), "johndoe@gmail.com", "passssssss"));
-    manager.getEmployeeManager().addEmployee(new EmployeeAuthenticationDTO(new Employee(3, "Test Testington", "Doe Manager", 23, Role.MANAGER), "testtestington@gmail.com", "gjsehg"));
+    manager.getEmployeeManager().addEmployee(new EmployeeAuthenticationDTO(new Employee(2, "johndoe@gmail.com", "John Doe", "Manager", 50.5f, Role.MANAGER), "johndoe@gmail.com", "passssssss"));
+    manager.getEmployeeManager().addEmployee(new EmployeeAuthenticationDTO(new Employee(3, "testtestington@gmail.com", "Test Testington", "Doe Manager", 23, Role.MANAGER), "testtestington@gmail.com", "gjsehg"));
 
     // Assert
     Assertions.assertEquals(1, manager.getEmployeeManager().getAllEmployees(Optional.of("testINgToN"), Optional.empty()).size());
@@ -205,8 +205,8 @@ public class ManagerTest
   {
     // Arrange
     manager.getEmployeeManager().addEmployee(testEmployeeDTO);
-    manager.getEmployeeManager().addEmployee(new EmployeeAuthenticationDTO(new Employee(2, "John Doe", "Manager", 50.5f, Role.MANAGER), "johndoe@gmail.com", "passssssss"));
-    manager.getEmployeeManager().addEmployee(new EmployeeAuthenticationDTO(new Employee(3, "Test Testington", "Doe Manager", 23, Role.MANAGER), "testtestington@gmail.com", "gjsehg"));
+    manager.getEmployeeManager().addEmployee(new EmployeeAuthenticationDTO(new Employee(2, "johndoe@gmail.com", "John Doe", "Manager", 50.5f, Role.MANAGER), "johndoe@gmail.com", "passssssss"));
+    manager.getEmployeeManager().addEmployee(new EmployeeAuthenticationDTO(new Employee(3, "testtestington@gmail.com", "Test Testington", "Doe Manager", 23, Role.MANAGER), "testtestington@gmail.com", "gjsehg"));
 
     // Assert
     Assertions.assertEquals(1, manager.getEmployeeManager().getAllEmployees(Optional.empty(), Optional.of("PosITIoN")).size());
@@ -217,8 +217,8 @@ public class ManagerTest
   {
     // Arrange
     manager.getEmployeeManager().addEmployee(testEmployeeDTO);
-    manager.getEmployeeManager().addEmployee(new EmployeeAuthenticationDTO(new Employee(2, "John Doe", "Manager", 50.5f, Role.MANAGER), "johndoe@gmail.com", "passssssss"));
-    manager.getEmployeeManager().addEmployee(new EmployeeAuthenticationDTO(new Employee(3, "Test Testington", "Doe manager", 23, Role.MANAGER), "testtestington@gmail.com", "gjsehg"));
+    manager.getEmployeeManager().addEmployee(new EmployeeAuthenticationDTO(new Employee(2, "johndoe@gmail.com", "John Doe", "Manager", 50.5f, Role.MANAGER), "johndoe@gmail.com", "passssssss"));
+    manager.getEmployeeManager().addEmployee(new EmployeeAuthenticationDTO(new Employee(3, "testtestington@gmail.com", "Test Testington", "Doe manager", 23, Role.MANAGER), "testtestington@gmail.com", "gjsehg"));
 
     // Assert
     Assertions.assertEquals(2, manager.getEmployeeManager().getAllEmployees(Optional.of("Doe"), Optional.empty()).size());
@@ -229,8 +229,8 @@ public class ManagerTest
   {
     // Arrange
     manager.getEmployeeManager().addEmployee(testEmployeeDTO);
-    manager.getEmployeeManager().addEmployee(new EmployeeAuthenticationDTO(new Employee(2, "John Doe", "Manager", 50.5f, Role.MANAGER), "johndoe@gmail.com", "passssssss"));
-    manager.getEmployeeManager().addEmployee(new EmployeeAuthenticationDTO(new Employee(3, "Test Testington", "Doe Manager", 23, Role.MANAGER), "testtestington@gmail.com", "gjsehg"));
+    manager.getEmployeeManager().addEmployee(new EmployeeAuthenticationDTO(new Employee(2, "johndoe@gmail.com", "John Doe", "Manager", 50.5f, Role.MANAGER), "johndoe@gmail.com", "passssssss"));
+    manager.getEmployeeManager().addEmployee(new EmployeeAuthenticationDTO(new Employee(3, "testtestington@gmail.com", "Test Testington", "Doe Manager", 23, Role.MANAGER), "testtestington@gmail.com", "gjsehg"));
 
     // Assert
     Assertions.assertEquals(2, manager.getEmployeeManager().getAllEmployees(Optional.empty(), Optional.of("Manager")).size());
@@ -251,7 +251,7 @@ public class ManagerTest
   public void editEmployeeCanBeCalled()
   {
     // Arrange
-    manager.getEmployeeManager().addEmployee(new EmployeeAuthenticationDTO(new Employee(1, "test", "temp", 20, Role.EMPLOYEE), "test@gmail.com", "testttt"));
+    manager.getEmployeeManager().addEmployee(new EmployeeAuthenticationDTO(new Employee(1, "test@gmail.com", "test", "temp", 20, Role.EMPLOYEE), "test@gmail.com", "testttt"));
 
     // Assert
     Assertions.assertDoesNotThrow(()->
