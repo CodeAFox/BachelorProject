@@ -87,12 +87,22 @@ async function loadBackendUser(token) {
   if (!Array.isArray(backendProjects)) {
     throw new Error('The backend returned an unexpected project list.');
   }
-const employees = role === 'manager'
-  ? await fetchBackendEmployees(token)
-  : [];
+const employees = await fetchBackendEmployees(token);
 
+const currentEmployee = employees.find(employee =>
+  employee.email?.trim().toLowerCase() ===
+  claims.sub.trim().toLowerCase()
+);
+
+if (!currentEmployee) {
+  throw new Error('Could not find your employee profile.');
+}
+
+const allocationEmployees = role === 'manager'
+  ? employees
+  : [currentEmployee];
 const allocationLists = await Promise.all(
-  employees.map(employee =>
+  allocationEmployees.map(employee =>
     fetchBackendAllocations(employee.id, token)
   )
 );
@@ -119,10 +129,19 @@ const loadedProjects = backendProjects.map(project => {
       projectAllocations.map(allocation => allocation.employee)
     )].join(', '),
   };
+
 });
+    const employeeProjects = loadedProjects
+  .filter(project => project.allocations.length > 0)
+  .map(project => ({
+    ...project,
+    allocationPercent: project.allocations[0].percent,
+  }));
   return {
     email: claims.sub,
-    name: claims.sub,
+    id: currentEmployee.id,
+name: currentEmployee.name,
+position: currentEmployee.position,
     role,
     profileStatus: 'Not loaded',
     employees,
@@ -130,8 +149,11 @@ employeeCount: employees.length,
     available: [],
     unavailable: [],
 
-   projects: role === 'manager' ? loadedProjects : [],
+   projects: role === 'manager'
+  ? loadedProjects
+  : employeeProjects,
   };
+  
 }
 
 async function request(method, body) {

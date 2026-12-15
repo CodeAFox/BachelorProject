@@ -51,6 +51,7 @@ public class AuthUserDetailsManager implements UserDetailsService
 
   public void addEmployee(EmployeeAuthenticationDTO employee)
   {
+    employee.getEmployee().setEmail(employee.getEmail());
     employee.setPassword(encoder.encode(employee.getPassword()));
 
     dbs.getEmployeeDAO().addEmployee(employee);
