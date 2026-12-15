@@ -127,6 +127,28 @@ if (isManager && onUpdate) {
 
   edit.setAttribute('aria-label', `Edit ${project.name}`);
   actionCell.append(edit);
+  const deleteProject = button('Delete', () => {
+  const confirmed = window.confirm(
+    `Are you sure you want to delete ${project.name}?`
+  );
+
+  if (!confirmed) return;
+
+  const projects = user.projects.filter(
+    (existing) => existing !== project
+  );
+
+  saveDemoProjects(projects);
+
+  onUpdate({ ...user, projects });
+}, 'delete-button');
+
+deleteProject.setAttribute(
+  'aria-label',
+  `Delete ${project.name}`
+);
+
+actionCell.append(deleteProject);
 }
     }
 

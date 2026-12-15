@@ -1,15 +1,16 @@
 import { button, node, shell } from './ui.js';
-import {checkInitialPassword, createDemoEmployeeAccount, getCreatedDemoEmployees } from './api.js';
+import {
+  checkInitialPassword,
+  createDemoEmployeeAccount,
+  getDemoEmployees,
+  deleteDemoEmployeeAccount,
+} from './api.js';
 import { renderProfileSelections } from './MyProfile.js';
 
-const demoEmployees = [
-  { name: 'Alex Morgan', email: 'alex@example.com', position: 'Developer' },
-  { name: 'Jamie Lee', email: 'jamie@example.com', position: 'Designer' },
-  { name: 'Sam Taylor', email: 'sam@example.com', position: 'Developer' },
-];
+
 
 export function getEmployees(user) {
-  return user.employees ?? [...demoEmployees, ...getCreatedDemoEmployees()];
+  return user.employees ?? getDemoEmployees();
 }
 
 export function renderEmployees(user, navigation, startOnAdd = false) {
@@ -109,7 +110,28 @@ export function renderEmployees(user, navigation, startOnAdd = false) {
         const view = button('View profile', () => showProfile(employee));
         view.setAttribute('aria-label', `View profile for ${employee.name}`);
         row.append(node('td', employee.name), node('td', employee.position));
-        row.insertCell().append(view);
+        const deleteEmployee = button('Delete', () => {
+  const confirmed = window.confirm(
+    `Are you sure you want to delete ${employee.name}?
+Their account and project assignments will be removed.`
+  );
+
+  if (!confirmed) return;
+
+  try {
+    currentUser = deleteDemoEmployeeAccount(employee.email);
+    navigation.dashboard(currentUser);
+  } catch (error) {
+    window.alert(error.message);
+  }
+}, 'delete-button');
+
+deleteEmployee.setAttribute(
+  'aria-label',
+  `Delete ${employee.name}`
+);
+
+row.insertCell().append(view, deleteEmployee);
       }
 
       if (matches.length === 0) {
