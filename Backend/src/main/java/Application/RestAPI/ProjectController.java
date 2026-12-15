@@ -28,9 +28,10 @@ public class ProjectController
    * @param project the project that needs to be added
    */
   @PostMapping("/projects")
-  public void addProject(@RequestBody Project project)
+  public Project addProject(@RequestBody Project project)
   {
     manager.getProjectManager().addProject(project);
+    return project;
   }
 
   /**

@@ -363,7 +363,9 @@ form.append(
   actions,
 );
   main.append(form);
-assignmentPanel.hidden = false;
+  assignmentPanel.hidden = false;
+  let savedProjectId = existingProject?.id ?? null;
+let creationAttempted = false;
   form.addEventListener('submit', async event => {
   event.preventDefault();
 
@@ -407,8 +409,23 @@ assignmentPanel.hidden = false;
   description: descriptionInput.value.trim()
 };
 
+if (savedProjectId !== null) {
+  await updateBackendProject(savedProjectId, projectData);
+} else {
+  creationAttempted = true;
+
+  const createdProject = await createBackendProject(projectData);
+
+  if (!Number.isInteger(createdProject.id)) {
+    throw new Error(
+      'Project creation returned no valid ID. Reload before trying again.'
+    );
+  }
+
+  savedProjectId = createdProject.id;
+}
+
 if (existingProject) {
-  await updateBackendProject(existingProject.id, projectData);
   const removedEmployeeIds = [...new Set(
   (existingProject.allocations ?? [])
     .filter(allocation =>
@@ -422,7 +439,8 @@ for (const employeeId of removedEmployeeIds) {
     existingProject.id,
     employeeId
   );
-}
+  }
+  
   for (const employeeName of assignedEmployees) {
   const matches = getEmployees(user).filter(
     employee => employee.name === employeeName
@@ -441,12 +459,11 @@ for (const employeeId of removedEmployeeIds) {
     await fetchBackendAllocations(employee.id);
 
   const previous = savedAllocations.find(
-    allocation => allocation.projectId === existingProject.id
-  );
+    allocation => allocation.projectId === savedProjectId  );
 
   const allocation = {
     employeeId: employee.id,
-    projectId: existingProject.id,
+    projectId: savedProjectId,
     startDate: dates.startDate,
     endDate: dates.endDate,
     allocationPercentage: Number(
@@ -463,14 +480,22 @@ for (const employeeId of removedEmployeeIds) {
     await createBackendAllocation(allocation);
   }
 }
-} else {
-  await createBackendProject(projectData);
-}
+} 
   } catch (problem) {
-    error.textContent = problem.message;
-    error.hidden = false;
-    save.disabled = false;
-    return;
+    const creationUncertain =
+  creationAttempted && savedProjectId === null;
+
+error.textContent = creationUncertain
+  ? `${problem.message} Creation could not be confirmed. ` +
+    'Reload and check the project list before creating it again.'
+  : savedProjectId !== null
+    ? `Project saved, but some changes may be incomplete. ` +
+      `${problem.message} You can retry Save.`
+    : problem.message;
+
+error.hidden = false;
+save.disabled = creationUncertain;
+return;
   }
 
   // Creation succeeded. Keep saving disabled to prevent duplicates.
@@ -634,8 +659,12 @@ main.classList.add('dashboard-main', 'capacity-page');
     }
   }
 
-  const body = table.createTBody();
- for (const employee of employees) {
+ const body = table.createTBody();
+
+function showToday() {
+  body.replaceChildren();
+
+  for (const employee of employees) {
  const now = new Date();
 const today =
   `${now.getFullYear()}-` +
@@ -690,8 +719,26 @@ body.insertRow().append(
 );
 
   }
-
+}
   const wrapper = node('div', undefined, 'table-wrap');
   wrapper.append(table);
   main.append(wrapper);
+  showToday();
+
+let displayedDay = new Date().toDateString();
+
+const dayCheck = window.setInterval(() => {
+  // Stop checking after leaving this page.
+  if (!main.isConnected) {
+    window.clearInterval(dayCheck);
+    return;
+  }
+
+  const currentDay = new Date().toDateString();
+
+  if (currentDay !== displayedDay) {
+    displayedDay = currentDay;
+    showToday();
+  }
+}, 1000);
 }

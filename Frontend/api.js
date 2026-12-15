@@ -79,6 +79,7 @@ async function loadBackendUser(token) {
     throw new Error(
       `Could not load projects (HTTP ${response.status}).`
     );
+    return response.json();
   }
 
   const backendProjects = await response.json();
@@ -339,7 +340,7 @@ export async function createBackendProject(project) {
       `Could not save project (HTTP ${response.status}).`
     );
   }
-
+  return response.json();
   
 }
 export async function updateBackendProject(id, project) {
