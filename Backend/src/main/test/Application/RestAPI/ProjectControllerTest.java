@@ -15,7 +15,7 @@ public class ProjectControllerTest
   public void setUp()
   {
     projectController = new ProjectController();
-    testProject = new Project("Test", "This is a test project.");
+    testProject = new Project(0,"Test", "This is a test project.");
   }
 
   @Test
@@ -69,6 +69,6 @@ public class ProjectControllerTest
 
     //Assert
     Assertions.assertDoesNotThrow(()->
-        projectController.editProject(0, new Project("test", "under test")));
+        projectController.editProject(0, new Project(0,"test", "under test")));
   }
 }

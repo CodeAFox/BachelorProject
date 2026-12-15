@@ -4,6 +4,6 @@ public class AllocationExceedsHundredPercentException extends RuntimeException
 {
   public AllocationExceedsHundredPercentException(String entity)
   {
-    super("Allocation percentage exceeds limit.");
+    super(entity == null || entity.isBlank() ? "Allocation percentage exceeds limit." : entity);
   }
 }

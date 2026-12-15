@@ -42,9 +42,9 @@ public class AllocationController
   }
 
   @DeleteMapping("/projects/{projectId}/employees/{employeeId}")
-  public void deleteEmployeeFromProject(@PathVariable int projectId, @PathVariable int eployeeId)
+  public void deleteEmployeeFromProject(@PathVariable int projectId, @PathVariable int employeeId)
   {
-    manager.getAllocationManager().deleteAllocationForEmployee(eployeeId, projectId);
+    manager.getAllocationManager().deleteAllocationForEmployee(employeeId, projectId);
   }
 
   @GetMapping("/employees/{employeeId}/allocationPercentage")
