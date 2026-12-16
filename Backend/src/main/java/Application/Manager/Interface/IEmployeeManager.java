@@ -13,8 +13,8 @@ import java.util.Optional;
 public interface IEmployeeManager
 {
   /**
-   * Interface method for adding an {@link Employee}
-   * @param employee The {@link Employee} to be added
+   * Interface method for registering a new {@link EmployeeAuthenticationDTO}
+   * @param employee The {@link EmployeeAuthenticationDTO} to be added
    * @throws NullSavedToDatabaseException thrown if a null entity is attempted to be saved
    */
   void addEmployee(EmployeeAuthenticationDTO employee) throws NullSavedToDatabaseException;
@@ -25,10 +25,10 @@ public interface IEmployeeManager
    */
   EmployeeSkillAndTraining getEmployee(int id);
   /**
-   * Interface method for retrieving a {@link List} of all {@link Employee} entities
+   * Interface method for retrieving a {@link List} of all {@link EmployeeSkillAndTraining} entities
    * @param nameFilter The {@link Optional} filter for the name of the {@link Employee}
    * @param positionFilter The {@link Optional} filter for the position of the {@link Employee}
-   * @return The {@link List} of {@link Employee} entities retrieved and filtered
+   * @return The {@link List} of {@link EmployeeSkillAndTraining} entities retrieved and filtered
    */
   List<EmployeeSkillAndTraining> getAllEmployees(Optional<String> nameFilter, Optional<String> positionFilter);
   /**
@@ -65,6 +65,16 @@ public interface IEmployeeManager
    */
   void deleteTrainingForEmployee(int employeeId, int trainingId);
 
+  /**
+   * Interface method for adding a {@link Skill} to an {@link Employee}
+   * @param employeeId The ID of the {@link Employee}
+   * @param skill The {@link Skill} to be added
+   */
   void addSkillForEmployee(int employeeId, Skill skill);
+  /**
+   * Interface method for adding a {@link Training} to an {@link Employee}
+   * @param employeeId The ID of the {@link Employee}
+   * @param training The {@link Training} to be added
+   */
   void addTrainingForEmployee(int employeeId, Training training);
 }

@@ -26,21 +26,21 @@ public class ProjectManager implements IProjectManager
   }
 
   /**
-   * Adds project to database.
-   * @param project The project to be added.
+   * Implementation for adding a project
+   * @param project The project to be added
    * @throws NullSavedToDatabaseException Thrown if the method is called using a null {@link Project}
    */
-  public void addProject(Project project) throws NullSavedToDatabaseException
+  @Override public void addProject(Project project) throws NullSavedToDatabaseException
   {
     dbs.getProjectDAO().addProject(project);
   }
 
   /**
-   * Getting a {@link Project} from the database
+   * Getting a {@link Project}
    * @param id The ID of the project to be retrieved.
    * @return The {@link Project} to be returned.
    */
-  public Project getProject(int id)
+  @Override public Project getProject(int id)
   {
     return dbs.getProjectDAO().getProject(id);
   }
@@ -50,7 +50,7 @@ public class ProjectManager implements IProjectManager
    * @param projectNameFilter The {@link Optional} containing a {@link String} filter for project names.
    * @return The list of {@link Project} entities with potential filters applied.
    */
-  public List<Project> getAllProjects(Optional<String> projectNameFilter)
+  @Override public List<Project> getAllProjects(Optional<String> projectNameFilter)
   {
     return applyFilters(dbs.getProjectDAO().getAllProjects(),
         projectNameFilter);
@@ -60,7 +60,7 @@ public class ProjectManager implements IProjectManager
    * Method for deleting a {@link Project}
    * @param id The ID of the {@link Project} that needs to be deleted
    */
-  public void deleteProject(int id)
+  @Override public void deleteProject(int id)
   {
     dbs.getProjectDAO().deleteProject(id);
   }
@@ -71,7 +71,7 @@ public class ProjectManager implements IProjectManager
    * @param edited The {@link Project} with the updated information
    * @return The edited {@link Project}
    */
-  public Project editProject(int id, Project edited)
+  @Override public Project editProject(int id, Project edited)
   {
     return dbs.getProjectDAO().editProject(id, edited);
   }

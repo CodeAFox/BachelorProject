@@ -9,7 +9,6 @@ import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.temporal.TemporalAdjusters;
 import java.util.List;
-import java.util.Optional;
 
 public class AllocationManager implements IAllocationManager
 {
@@ -19,6 +18,12 @@ public class AllocationManager implements IAllocationManager
   {
     this.dbs = dbs;
   }
+
+  /**
+   * Implementation for adding an {@link Application.Entities.Base.Employee} to a {@link Application.Entities.Base.Project}
+   * The {@link Allocation} is validated before adding
+   * @param allocation The {@link Allocation} containing the information
+   */
   @Override
   public void addEmployeeToProject(Allocation allocation)
   {
@@ -27,17 +32,36 @@ public class AllocationManager implements IAllocationManager
     dbs.getAllocationDAO().addEmployeeToProject(allocation);
   }
 
+  /**
+   * Implemented method for getting the {@link Allocation} for an {@link Application.Entities.Base.Employee} for a {@link Application.Entities.Base.Project}
+   * @param employeeId The ID of the {@link Application.Entities.Base.Employee}
+   * @param projectId The ID of the {@link Application.Entities.Base.Project}
+   * @return The {@link Allocation} retrieved
+   */
   @Override public Allocation getAllocationForProjectAndEmployee(int employeeId,
       int projectId)
   {
     return dbs.getAllocationDAO().getAllocationForProjectAndEmployee(employeeId, projectId);
   }
 
+  /**
+   * Implemented method for retrieving all {@link Allocation} for an {@link Application.Entities.Base.Employee}
+   * @param employeeId The ID of the {@link Application.Entities.Base.Employee}
+   * @return The {@link List} of {@link Allocation} entities
+   */
   @Override public List<Allocation> getAllAllocationForEmployee(int employeeId)
   {
     return dbs.getAllocationDAO().getAllAllocationForEmployee(employeeId);
   }
 
+  /**
+   * Implemented method for editing an {@link Allocation} belonging to an {@link Application.Entities.Base.Employee}
+   * {@link Allocation} gets validated before saving occurs
+   * @param employeeId The ID of the {@link Application.Entities.Base.Employee}
+   * @param projectId The ID of the {@link Application.Entities.Base.Project}
+   * @param allocation The {@link Allocation} containing the updated information
+   * @return The edited {@link Allocation}
+   */
   @Override
   public Allocation editAllocationForEmployee(
       int employeeId, int projectId, Allocation allocation)
@@ -61,12 +85,22 @@ public class AllocationManager implements IAllocationManager
         employeeId, projectId, allocation);
   }
 
+  /**
+   * Implementation for deleting an {@link Allocation} from an {@link Application.Entities.Base.Employee}
+   * @param employeeId The ID of the {@link Application.Entities.Base.Employee}
+   * @param projectId The ID of the {@link Application.Entities.Base.Project}
+   */
   @Override public void deleteAllocationForEmployee(int employeeId,
       int projectId)
   {
     dbs.getAllocationDAO().deleteAllocationForEmployee(employeeId, projectId);
   }
 
+  /**
+   * Implemented method for getting the allocation percentage for an {@link Application.Entities.Base.Employee}
+   * @param employeeId The ID of the {@link Application.Entities.Base.Employee}
+   * @return The allocation percentage (between 0 and 100)
+   */
   @Override
   public int getAllocationPercentageForEmployeeForCurrentWeek(int employeeId)
   {
@@ -104,6 +138,11 @@ public class AllocationManager implements IAllocationManager
     return highestPercentage;
   }
 
+  /**
+   * Method for checking that an allocation can be added into the database
+   * @param allocation The {@link Allocation} to be checked
+   * @param excludedProjectId Project ID
+   */
   private void validateAllocation(
       Allocation allocation, Integer excludedProjectId)
   {

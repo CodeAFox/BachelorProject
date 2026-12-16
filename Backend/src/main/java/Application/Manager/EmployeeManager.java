@@ -14,7 +14,7 @@ import java.util.Optional;
 
 public class EmployeeManager implements IEmployeeManager
 {
-  private DatabaseManager dbs;
+  private final DatabaseManager dbs;
 
   /**
    * Constructor for {@link EmployeeManager}
@@ -70,7 +70,7 @@ public class EmployeeManager implements IEmployeeManager
   }
 
   /**
-   * The implementation for deleting an {@link Employee} and all related {@link Application.Entities.Base.Skill}
+   * The implementation for deleting an {@link Employee} and all related {@link Application.Entities.Base.Skill} and {@link Training}
    * @param id The ID of the {@link Employee} to be deleted
    */
   @Override public void deleteEmployee(int id)
@@ -109,22 +109,42 @@ public class EmployeeManager implements IEmployeeManager
         dbs.getTrainingDAO().getAllTrainingForEmployee(employeeId));
   }
 
+  /**
+   * Implemented method for deleting a {@link Skill} from an {@link Employee}
+   * @param employeeId The ID of the {@link Employee}
+   * @param skillId The ID of the {@link Skill}
+   */
   @Override public void deleteSkillForEmployee(int employeeId, int skillId)
   {
     dbs.getSkillDAO().deleteSkillForEmployee(employeeId, skillId);
   }
 
+  /**
+   * Implemented method for deleting a {@link Training} from an {@link Employee}
+   * @param employeeId The ID of the {@link Employee}
+   * @param trainingId The ID of the {@link Application.Entities.Base.Training}
+   */
   @Override public void deleteTrainingForEmployee(int employeeId,
       int trainingId)
   {
     dbs.getTrainingDAO().deleteTrainingForEmployee(employeeId, trainingId);
   }
 
+  /**
+   * Implemented method for adding a {@link Skill} to an {@link Employee}
+   * @param employeeId The ID of the {@link Employee}
+   * @param skill The {@link Skill} to be added
+   */
   @Override public void addSkillForEmployee(int employeeId, Skill skill)
   {
     dbs.getSkillDAO().addSkillToEmployee(employeeId, skill);
   }
 
+  /**
+   * Implemented method for adding a {@link Training} to an {@link Employee}
+   * @param employeeId The ID of the {@link Employee}
+   * @param training The {@link Training} to be added
+   */
   @Override public void addTrainingForEmployee(int employeeId,
       Training training)
   {

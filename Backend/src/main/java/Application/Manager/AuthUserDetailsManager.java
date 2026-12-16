@@ -4,20 +4,15 @@ import Application.Database.DatabaseManager;
 import Application.Entities.DTO.EmployeeAuthenticationDTO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Configurable;
-import org.springframework.context.annotation.Bean;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.security.oauth2.core.user.OAuth2UserAuthority;
 import org.springframework.stereotype.Service;
 
-import java.util.HashMap;
 import java.util.List;
-import java.util.Objects;
 
 @Service
 @Configurable
@@ -33,6 +28,12 @@ public class AuthUserDetailsManager implements UserDetailsService
     this.encoder = encoder;
   }
 
+  /**
+   * Authentication method for retrieving a user through their email
+   * @param email The email of the user
+   * @return An entity containing all relevant information for further authentication
+   * @throws UsernameNotFoundException thrown if the email given cannot be found in the database
+   */
   @Override public UserDetails loadUserByUsername(String email)
       throws UsernameNotFoundException
   {
@@ -49,6 +50,10 @@ public class AuthUserDetailsManager implements UserDetailsService
 
   }
 
+  /**
+   * Method for adding an {@link EmployeeAuthenticationDTO} with their password hashed
+   * @param employee The {@link EmployeeAuthenticationDTO} to be added
+   */
   public void addEmployee(EmployeeAuthenticationDTO employee)
   {
     employee.setPassword(encoder.encode(employee.getPassword()));
