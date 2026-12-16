@@ -515,3 +515,183 @@ export function resetPassword(email, code, newPassword) {
   passwordOverrides.set(normalizedEmail, newPassword);
   passwordResetRequests.delete(normalizedEmail);
 }
+export async function requestBackendProfile(path, method = 'GET', body) {
+  const token = sessionStorage.getItem(tokenKey);
+
+  const response = await fetch(`${API_URL}${path}`, {
+    method,
+    headers: {
+      Authorization: `Bearer ${token}`,
+      ...(body !== undefined && {
+        'Content-Type': 'application/json',
+      }),
+    },
+    ...(body !== undefined && {
+      body: JSON.stringify(body),
+    }),
+  });
+
+  if (!response.ok) {
+    throw new Error(
+      `Could not ${method === 'GET' ? 'load' : 'save'} profile changes ` +
+      `(HTTP ${response.status}).`
+    );
+  }
+
+  if (method === 'GET') {
+    return response.json();
+  }
+}
+export async function deleteBackendEmployee(id) {
+  const token = sessionStorage.getItem(tokenKey);
+
+  if (!token) {
+    throw new Error('Please sign in again.');
+  }
+
+  const response = await fetch(`${API_URL}/employees/${id}`, {
+    method: 'DELETE',
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  if (!response.ok) {
+    throw new Error(
+      `Could not delete employee (HTTP ${response.status}).`
+    );
+  }
+}
+async function backendRequest(path, method = 'GET', body) {
+  const token = sessionStorage.getItem(tokenKey);
+
+  if (!token) {
+    throw new Error('Please sign in again.');
+  }
+
+  return sendBackendRequest(path, method, body, token);
+}
+
+async function sendBackendRequest(path, method, body, token) {
+  const response = await fetch(`${API_URL}${path}`, {
+    method,
+    cache: 'no-store',
+    headers: {
+      Authorization: `Bearer ${token}`,
+      ...(body !== undefined && {
+        'Content-Type': 'application/json',
+      }),
+    },
+    ...(body !== undefined && {
+      body: JSON.stringify(body),
+    }),
+  });
+
+  if (response.status === 409 &&
+      (path === '/allocations' || path.includes('/employees/'))) {
+    throw new Error(
+      'This assignment would exceed 100% allocation during the selected dates. ' +
+      'Reduce the percentage or choose different dates.'
+    );
+  }
+
+  if (!response.ok) {
+    throw new Error(
+      `Could not complete the request (HTTP ${response.status}).`
+    );
+  }
+
+  const text = await response.text();
+  return text.trim() ? JSON.parse(text) : null;
+}
+
+export async function fetchBackendEmployees(
+  token = sessionStorage.getItem(tokenKey)
+) {
+  const employees = await sendBackendRequest(
+    '/employees', 'GET', undefined, token
+  );
+
+  if (!Array.isArray(employees)) {
+    throw new Error('The backend returned an unexpected employee list.');
+  }
+
+  return employees.map(entry => ({
+    ...entry.employee,
+    skills: entry.skills ?? [],
+    training: entry.training ?? [],
+  }));
+}
+
+export async function fetchBackendAllocations(
+  employeeId,
+  token = sessionStorage.getItem(tokenKey)
+) {
+  const allocations = await sendBackendRequest(
+    `/projects/employees/${employeeId}`,
+    'GET',
+    undefined,
+    token
+  );
+
+  if (!Array.isArray(allocations)) {
+    throw new Error('The backend returned an unexpected allocation list.');
+  }
+
+  return allocations;
+}
+
+export async function createBackendProject(project) {
+  return backendRequest('/projects', 'POST', {
+    projectName: project.name,
+    description: project.description,
+  });
+}
+
+export async function updateBackendProject(id, project) {
+  return backendRequest(`/projects/${id}`, 'PUT', {
+    projectName: project.name,
+    description: project.description,
+  });
+}
+
+export async function deleteBackendProject(id) {
+  return backendRequest(`/projects/${id}`, 'DELETE');
+}
+
+export async function createBackendEmployee(employee, password) {
+  return backendRequest('/auth/addNewEmployee', 'POST', {
+    employee: {
+      name: employee.name,
+      position: employee.position,
+      role: 'EMPLOYEE',
+    },
+    email: employee.email,
+    password,
+  });
+}
+
+export async function createBackendAllocation(allocation) {
+  return backendRequest('/allocations', 'POST', {
+    employeeId: allocation.employeeId,
+    projectId: allocation.projectId,
+    startDate: allocation.startDate,
+    endDate: allocation.endDate,
+    allocationPercentage: allocation.allocationPercentage,
+  });
+}
+
+export async function updateBackendAllocation(allocation) {
+  return backendRequest(
+    `/projects/${allocation.projectId}/employees/${allocation.employeeId}`,
+    'PUT',
+    allocation
+  );
+}
+
+export async function deleteBackendAllocation(projectId, employeeId) {
+  return backendRequest(
+    `/projects/${projectId}/employees/${employeeId}`,
+    'DELETE'
+  );
+}

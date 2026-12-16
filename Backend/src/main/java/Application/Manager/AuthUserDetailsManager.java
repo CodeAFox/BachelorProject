@@ -49,6 +49,7 @@ public class AuthUserDetailsManager implements UserDetailsService
 
   }
 
+
   public void addEmployee(EmployeeAuthenticationDTO employee)
   {
     employee.getEmployee().setEmail(employee.getEmail());

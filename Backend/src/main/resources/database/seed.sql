@@ -1,8 +1,14 @@
+CREATE EXTENSION IF NOT EXISTS pgcrypto;
 INSERT INTO employee (name, email, position, salary, password_hash, role)
 VALUES
-    ('Sophia Justin', 'sophia@example.com', 'Software Engineer', 42000.00, 'Sophia123', 'employee'),
-    ('Kristy Csilla', 'kristy@example.com', 'Project Manager', 48000.00, 'Kristy123', 'manager'),
-    ('Salomeea Tricolici', 'salomeea@example.com', 'Test Engineer', 15000.00, 'Salomeea123', 'employee');
+    ('Sophia Justin', 'sophia@example.com', 'Software Engineer',
+     42000.00, crypt('Sophia123', gen_salt('bf', 10)), 'employee'),
+
+    ('Kristy Csilla', 'kristy@example.com', 'Project Manager',
+     48000.00, crypt('Kristy123', gen_salt('bf', 10)), 'manager'),
+
+    ('Salomeea Tricolici', 'salomeea@example.com', 'Test Engineer',
+     15000.00, crypt('Salomeea123', gen_salt('bf', 10)), 'employee');
 INSERT INTO project (name, description)
 VALUES
     ('Resource Management System', 'Employee and project allocation system'),

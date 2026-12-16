@@ -35,7 +35,7 @@ CREATE TABLE allocation (
         REFERENCES project(project_id) ON DELETE CASCADE,
 
     CHECK (end_date >= start_date),
-    CHECK (allocation_percentage BETWEEN 1 AND 100)
+    CHECK (allocation_percentage BETWEEN 1 AND 100),
     CONSTRAINT unique_employee_project
             UNIQUE (employee_id, project_id)
 );
