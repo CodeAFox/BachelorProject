@@ -9,8 +9,8 @@ import java.util.List;
 public interface IEmployeeDAO
 {
   /**
-   * Interface method for saving an employee to the database
-   * @param employee The {@link Employee} to be saved
+   * Interface method for saving an {@link EmployeeAuthenticationDTO} to the database
+   * @param employee The {@link EmployeeAuthenticationDTO} to be saved
    * @throws NullSavedToDatabaseException thrown if a null entity is attempted to be saved
    */
   void addEmployee(EmployeeAuthenticationDTO employee) throws NullSavedToDatabaseException;
@@ -37,5 +37,10 @@ public interface IEmployeeDAO
    * @return The edited {@link Employee}
    */
   Employee editEmployee(int id, Employee employee);
+  /**
+   * Interface method for retrieving an {@link EmployeeAuthenticationDTO} by email
+   * @param email The email of the {@link Employee}
+   * @return The {@link EmployeeAuthenticationDTO} retrieved with the same email
+   */
   EmployeeAuthenticationDTO getEmployeeByEmail(String email);
 }

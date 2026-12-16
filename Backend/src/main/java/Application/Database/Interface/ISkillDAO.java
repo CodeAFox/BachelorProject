@@ -1,7 +1,7 @@
 package Application.Database.Interface;
 
-import Application.Entities.Base.Skill;
 import Application.Entities.Base.Employee;
+import Application.Entities.Base.Skill;
 
 import java.util.List;
 

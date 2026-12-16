@@ -14,6 +14,10 @@ import java.util.List;
 
 public class AllocationDAO implements IAllocationDAO
 {
+    /**
+     * Database implementation for allocating an {@link Application.Entities.Base.Employee} to a {@link Application.Entities.Base.Project}
+     * @param allocation The entity containing details relating to {@link Allocation}
+     */
     @Override
     public void addEmployeeToProject(Allocation allocation)
     {
@@ -44,6 +48,12 @@ public class AllocationDAO implements IAllocationDAO
         }
     }
 
+    /**
+     * Database implementation for retrieving an {@link Allocation}
+     * @param employeeId The ID of the {@link Application.Entities.Base.Employee}
+     * @param projectId The ID of the {@link Application.Entities.Base.Project}
+     * @return The {@link Allocation} retrieved
+     */
     @Override
     public Allocation getAllocationForProjectAndEmployee(
         int employeeId, int projectId)
@@ -80,6 +90,11 @@ public class AllocationDAO implements IAllocationDAO
         }
     }
 
+    /**
+     * Database implementation for retrieving all associated {@link Allocation} for an {@link Application.Entities.Base.Employee}
+     * @param employeeId The ID of the {@link Application.Entities.Base.Employee}
+     * @return The {@link List} of {@link Allocation} entities
+     */
     @Override
     public List<Allocation> getAllAllocationForEmployee(int employeeId)
     {
@@ -116,6 +131,13 @@ public class AllocationDAO implements IAllocationDAO
         }
     }
 
+    /**
+     * Database implementation for editing an {@link Allocation}
+     * @param employeeId The ID of the {@link Application.Entities.Base.Employee}
+     * @param projectId The ID of the {@link Application.Entities.Base.Project}
+     * @param allocation The {@link Allocation} with the updated information
+     * @return The edited {@link Allocation}
+     */
     @Override
     public Allocation editAllocationForEmployee(
         int employeeId, int projectId, Allocation allocation)
@@ -160,6 +182,11 @@ public class AllocationDAO implements IAllocationDAO
         }
     }
 
+    /**
+     * Database implementation for deleting an {@link Allocation}
+     * @param employeeId The ID of the {@link Application.Entities.Base.Employee}
+     * @param projectId The ID of the {@link Application.Entities.Base.Project}
+     */
     @Override
     public void deleteAllocationForEmployee(int employeeId, int projectId)
     {

@@ -12,7 +12,7 @@ public interface IAllocationDAO
    */
   void addEmployeeToProject(Allocation allocation);
   /**
-   * Interface method for retrieving all allocations associated with an employee
+   * Interface method for retrieving the allocation associated with an employee
    * @param employeeId The ID of the {@link Application.Entities.Base.Employee}
    * @param projectId The ID of the {@link Application.Entities.Base.Project}
    * @return The {@link Allocation} for the {@link Application.Entities.Base.Employee} and {@link Application.Entities.Base.Project}

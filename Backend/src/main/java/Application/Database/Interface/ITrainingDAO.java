@@ -27,10 +27,10 @@ public interface ITrainingDAO
   List<Training> getAllTrainingForEmployee(int employeeId);
   /**
    * Interface method for deleting {@link Training} for {@link Application.Entities.Base.Employee}
-   * @param emloyeeId The ID of the {@link Application.Entities.Base.Employee}
+   * @param employeeId The ID of the {@link Application.Entities.Base.Employee}
    * @param trainingId The ID of the {@link Training}
    */
-  void deleteTrainingForEmployee(int emloyeeId, int trainingId);
+  void deleteTrainingForEmployee(int employeeId, int trainingId);
   /**
    * Interface method for deleting all {@link Training} entities for {@link Application.Entities.Base.Employee}
    * @param employeeId The ID {@link Application.Entities.Base.Employee}

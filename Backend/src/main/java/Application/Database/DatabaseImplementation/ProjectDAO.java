@@ -7,12 +7,17 @@ import Application.Exception.NullSavedToDatabaseException;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
-import java.sql.SQLException;
-import java.util.List;
 import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.List;
 
 public class ProjectDAO implements IProjectDAO {
+    /**
+     * Database implementation of adding a {@link Project}
+     * @param project The {@link Project} that needs to be saved.
+     * @throws NullSavedToDatabaseException if the given parameter is null
+     */
     @Override
     public void addProject(Project project) throws NullSavedToDatabaseException
     {
@@ -37,6 +42,11 @@ public class ProjectDAO implements IProjectDAO {
         }
     }
 
+    /**
+     * Database implementation of retrieving a {@link Project}
+     * @param id The ID of the {@link Project} to be retrieved.
+     * @return The retrieved {@link Project}
+     */
     @Override
     public Project getProject(int id)
     {
@@ -67,6 +77,10 @@ public class ProjectDAO implements IProjectDAO {
         }
     }
 
+    /**
+     * Database implementation for retrieving all {@link Project} entities
+     * @return The {@link List} of {@link Project} entities
+     */
     @Override
     public List<Project> getAllProjects()
     {
@@ -97,6 +111,10 @@ public class ProjectDAO implements IProjectDAO {
         }
     }
 
+    /**
+     * Database implementation for deleting a {@link Project}
+     * @param id The ID of the {@link Project} to be deleted.
+     */
     @Override
     public void deleteProject(int id)
     {
@@ -120,6 +138,12 @@ public class ProjectDAO implements IProjectDAO {
         }
     }
 
+    /**
+     * Database implementation for editing a {@link Project}
+     * @param id The ID of the {@link Project} to be edited.
+     * @param edited The {@link Project} that contains the edited entity.
+     * @return The edited {@link Project}
+     */
     @Override
     public Project editProject(int id, Project edited)
     {

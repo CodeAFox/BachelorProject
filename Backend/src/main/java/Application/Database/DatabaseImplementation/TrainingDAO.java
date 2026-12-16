@@ -13,6 +13,11 @@ import java.util.List;
 
 public class TrainingDAO implements ITrainingDAO
 {
+    /**
+     * Database implementation of adding {@link Training} to an {@link Application.Entities.Base.Employee}
+     * @param employeeId The ID of the {@link Application.Entities.Base.Employee}
+     * @param training The {@link Training} entity
+     */
     @Override
     public void addTrainingToEmployee(int employeeId, Training training)
     {
@@ -87,6 +92,12 @@ public class TrainingDAO implements ITrainingDAO
         }
     }
 
+    /**
+     * Database implementation for retrieving a {@link Training} for an {@link Application.Entities.Base.Employee}
+     * @param employeeId The ID of the {@link Application.Entities.Base.Employee} entity
+     * @param trainingId The ID of the {@link Training} entity
+     * @return The {@link Training} retrieved
+     */
     @Override
     public Training getTrainingForEmployee(int employeeId, int trainingId)
     {
@@ -121,6 +132,11 @@ public class TrainingDAO implements ITrainingDAO
         }
     }
 
+    /**
+     * Database implementation of retrieving all {@link Training} entities for an {@link Application.Entities.Base.Employee}
+     * @param employeeId The ID of the {@link Application.Entities.Base.Employee}
+     * @return The {@link List} of {@link Training} entities
+     */
     @Override
     public List<Training> getAllTrainingForEmployee(int employeeId)
     {
@@ -158,6 +174,11 @@ public class TrainingDAO implements ITrainingDAO
         }
     }
 
+    /**
+     * Database implementation for deleting a {@link Training} from an {@link Application.Entities.Base.Employee}
+     * @param employeeId The ID of the {@link Application.Entities.Base.Employee}
+     * @param trainingId The ID of the {@link Training}
+     */
     @Override
     public void deleteTrainingForEmployee(int employeeId, int trainingId)
     {
@@ -184,6 +205,10 @@ public class TrainingDAO implements ITrainingDAO
         }
     }
 
+    /**
+     * Database implementation for deleting all associated {@link Training} from an {@link Application.Entities.Base.Employee}
+     * @param employeeId The ID {@link Application.Entities.Base.Employee}
+     */
     @Override
     public void deleteAllTrainingForEmployee(int employeeId)
     {

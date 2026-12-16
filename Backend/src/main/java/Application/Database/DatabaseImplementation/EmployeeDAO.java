@@ -3,20 +3,25 @@ package Application.Database.DatabaseImplementation;
 import Application.Database.DatabaseConnection;
 import Application.Database.Interface.IEmployeeDAO;
 import Application.Entities.Base.Employee;
+import Application.Entities.Base.Role;
 import Application.Entities.DTO.EmployeeAuthenticationDTO;
 import Application.Exception.NullSavedToDatabaseException;
-import Application.Entities.Base.Role;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
-import java.sql.ResultSet;
 
 public class EmployeeDAO implements IEmployeeDAO
 {
+    /**
+     * Database implementation for registering an {@link EmployeeAuthenticationDTO}
+     * @param employee The {@link EmployeeAuthenticationDTO} to be saved
+     * @throws NullSavedToDatabaseException Thrown if the {@link EmployeeAuthenticationDTO} is null
+     */
     @Override
     public void addEmployee(EmployeeAuthenticationDTO employee)
         throws NullSavedToDatabaseException
@@ -48,6 +53,11 @@ public class EmployeeDAO implements IEmployeeDAO
         }
     }
 
+    /**
+     * Database implementation for retrieving an {@link Employee}
+     * @param id The ID of the {@link Employee} to be retrieved
+     * @return The retrieved {@link Employee}
+     */
     @Override
     public Employee getEmployee(int id)
     {
@@ -82,6 +92,10 @@ public class EmployeeDAO implements IEmployeeDAO
         }
     }
 
+    /**
+     * Database implementation for retrieving all {@link Employee} entities
+     * @return The {@link List} of {@link Employee} entities
+     */
     @Override
     public List<Employee> getAllEmployees()
     {
@@ -115,6 +129,10 @@ public class EmployeeDAO implements IEmployeeDAO
         }
     }
 
+    /**
+     * Database implementation for deleting an {@link Employee}
+     * @param id The ID of the {@link Employee} to be deleted
+     */
     @Override
     public void deleteEmployee(int id)
     {
@@ -138,6 +156,12 @@ public class EmployeeDAO implements IEmployeeDAO
         }
     }
 
+    /**
+     * Database implementation for editing an {@link Employee}
+     * @param id The ID of the {@link Employee} to be edited
+     * @param employee The entity containing the edited information
+     * @return The edited {@link Employee}
+     */
     @Override
     public Employee editEmployee(int id, Employee employee)
     {
@@ -168,6 +192,11 @@ public class EmployeeDAO implements IEmployeeDAO
         }
     }
 
+    /**
+     * Database implementation for retrieving an employee by their email
+     * @param email The email of the {@link Employee}
+     * @return The {@link EmployeeAuthenticationDTO} with a matching email
+     */
     @Override
     public EmployeeAuthenticationDTO getEmployeeByEmail(String email)
     {

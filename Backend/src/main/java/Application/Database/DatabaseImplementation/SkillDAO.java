@@ -14,6 +14,11 @@ import java.util.List;
 
 public class SkillDAO implements ISkillDAO
 {
+    /**
+     * Database implementation for adding a {@link Skill} to an {@link Application.Entities.Base.Employee}
+     * @param employeeId The ID of the {@link Application.Entities.Base.Employee}
+     * @param skill The {@link Skill} to be added to {@link Application.Entities.Base.Employee}
+     */
     @Override
     public void addSkillToEmployee(int employeeId, Skill skill)
     {
@@ -89,6 +94,12 @@ public class SkillDAO implements ISkillDAO
         }
     }
 
+    /**
+     * Database implementation of retrieving a {@link Skill} for an {@link Application.Entities.Base.Employee}
+     * @param employeeId The ID of the {@link Application.Entities.Base.Employee}
+     * @param skillId The ID of the {@link Skill}
+     * @return The {@link Skill} retrieved
+     */
     @Override
     public Skill getSkillForEmployee(int employeeId, int skillId)
     {
@@ -125,6 +136,11 @@ public class SkillDAO implements ISkillDAO
         }
     }
 
+    /**
+     * Database implementation for retrieving all associated {@link Skill} entities for an {@link Application.Entities.Base.Employee}
+     * @param employeeId The ID of the {@link Application.Entities.Base.Employee}
+     * @return The {@link List} of {@link Skill} entities
+     */
     @Override
     public List<Skill> getAllSkillsForEmployee(int employeeId)
     {
@@ -164,6 +180,13 @@ public class SkillDAO implements ISkillDAO
         }
     }
 
+    /**
+     * Database implementation for editing a {@link Skill} of an {@link Application.Entities.Base.Employee}
+     * @param employeeId The ID of the {@link Application.Entities.Base.Employee}
+     * @param skillId The ID of the {@link Skill}
+     * @param skill The {@link Skill} containing updated information
+     * @return The edited {@link Skill}
+     */
     @Override
     public Skill editSkillForEmployee(int employeeId, int skillId, Skill skill)
     {
@@ -205,6 +228,11 @@ public class SkillDAO implements ISkillDAO
         }
     }
 
+    /**
+     * Database implementation for deleting a {@link Skill} of an {@link Application.Entities.Base.Employee}
+     * @param employeeId The ID of the {@link Application.Entities.Base.Employee}
+     * @param skillId The ID of the {@link Skill}
+     */
     @Override
     public void deleteSkillForEmployee(int employeeId, int skillId)
     {
@@ -231,6 +259,10 @@ public class SkillDAO implements ISkillDAO
         }
     }
 
+    /**
+     * Database implementation of deleting all associated {@link Skill} entities of an {@link Application.Entities.Base.Employee}
+     * @param employeeId The ID of the {@link Application.Entities.Base.Employee}
+     */
     @Override
     public void deleteAllSkillsForEmployee(int employeeId)
     {
