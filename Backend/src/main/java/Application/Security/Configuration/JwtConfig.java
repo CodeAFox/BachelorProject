@@ -1,7 +1,6 @@
 package Application.Security.Configuration;
 
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
-import lombok.AllArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
@@ -15,7 +14,7 @@ import javax.crypto.spec.SecretKeySpec;
 @Configuration
 public class JwtConfig
 {
-  private String jwtKey = System.getenv("JWT_KEY");
+  private final String jwtKey = System.getenv("JWT_KEY");
 
   @Bean
   public JwtEncoder jwtEncoder() {
