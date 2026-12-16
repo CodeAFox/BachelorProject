@@ -21,12 +21,21 @@ public class AuthController
   private final JwtService jwtService;
   private final AuthenticationManager authenticationManager;
 
+  /**
+   * REST API endpoint for registering a new Employee, can only be accessed by accounts with Managerial rights
+   * @param employee The {@link EmployeeAuthenticationDTO} to be added
+   */
   @PostMapping("/auth/addNewEmployee")
   public void addNewEmployee(@RequestBody EmployeeAuthenticationDTO employee)
   {
     manager.getAuthUserDetailsManager().addEmployee(employee);
   }
 
+  /**
+   * REST API endpoint for logging in a user
+   * @param authRequest The {@link AuthRequest} containing the password and email of the user
+   * @return The JWT for the logged-in user
+   */
   @PostMapping("auth/login")
   public String login(@RequestBody AuthRequest authRequest)
   {

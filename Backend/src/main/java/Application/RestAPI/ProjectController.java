@@ -1,10 +1,7 @@
 package Application.RestAPI;
 
 import Application.Entities.Base.Project;
-import Application.Exception.NullSavedToDatabaseException;
 import Application.Manager.Manager;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -13,7 +10,7 @@ import java.util.Optional;
 @RestController
 public class ProjectController
 {
-  private Manager manager;
+  private final Manager manager;
 
   /**
    * Constructor of Project Controller REST API endpoint collection
@@ -54,10 +51,9 @@ public class ProjectController
    */
   @GetMapping("/projects")
   public List<Project> getAllProjects(
-     @RequestParam(name = "projectNameFilter", required = false) String projectNameFilter
+      @PathVariable(required = false) String projectNameFilter
   )
   {
-    //String projectNameFilter = "";
     return manager.getProjectManager().getAllProjects(Optional.ofNullable(projectNameFilter));
   }
 
