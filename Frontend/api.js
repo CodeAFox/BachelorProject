@@ -4,17 +4,51 @@ const storageKey = 'workspace-demo-role';
 const demoPassword = 'workspace-demo';
 const employeeSessionKey = 'workspace-demo-employee-email';
 const createdEmployeeAccounts = new Map();
+const passwordOverrides = new Map();
+const passwordResetRequests = new Map();
+const defaultEmployees = [
+  {
+    name: 'Alex Morgan',
+    email: 'alex@example.com',
+    position: 'Developer',
+  },
+  {
+    name: 'Jamie Lee',
+    email: 'jamie@example.com',
+    position: 'Designer',
+  },
+  {
+    name: 'Sam Taylor',
+    email: 'sam@example.com',
+    position: 'Developer',
+  },
+];
+
+const deletedEmployeesKey = 'workspace-deleted-employees';
+
+const deletedEmployeeEmails = new Set(
+  JSON.parse(sessionStorage.getItem(deletedEmployeesKey) ?? '[]')
+);
 const projects = [
   { name: 'Website redesign', description: 'Customer website refresh', assignedEmployees: 'Alex, Jamie' },
   { name: 'Internal portal', description: 'Employee tools', assignedEmployees: 'Alex, Jamie, Sam' },
   { name: 'Mobile app', description: 'Mobile application', assignedEmployees: 'Sam' }
 
 ];
-let demoProjects = projects;
+const projectsStorageKey = 'workspace-demo-projects';
+
+let demoProjects = JSON.parse(
+  sessionStorage.getItem(projectsStorageKey) ?? 'null'
+) ?? projects;
 
 export function saveDemoProjects(updatedProjects) {
   if (DEMO_MODE) {
     demoProjects = updatedProjects;
+
+    sessionStorage.setItem(
+      projectsStorageKey,
+      JSON.stringify(updatedProjects)
+    );
   }
 }
 const demos = {
@@ -258,13 +292,15 @@ export function createDemoEmployeeAccount(employee, password) {
 }
 
 function demoManager() {
+  const employees = getDemoEmployees();
+
   return {
     ...demos.manager,
     projects: demoProjects,
-    employeeCount: demos.manager.employeeCount + createdEmployeeAccounts.size,
+    employees,
+    employeeCount: employees.length,
   };
 }
-
 function demoEmployee(user) {
   if (!user) return null;
 
@@ -307,19 +343,31 @@ export async function getSession() {
     return demoEmployee(createdEmployeeAccounts.get(employeeEmail)?.user);
   }
 
-  return demoEmployee(demos.employee);
+  if (deletedEmployeeEmails.has(demos.employee.email)) {
+  return null;
+}
+
+return demoEmployee(demos.employee);
 }
 
 export async function signIn(email, password) {
   if (!DEMO_MODE) return request('POST', { email, password });
 
   const normalizedEmail = email.trim().toLowerCase();
+  if (deletedEmployeeEmails.has(normalizedEmail)) {
+  throw new Error('Email or password is incorrect.');
+}
   const account = createdEmployeeAccounts.get(normalizedEmail);
   const user = account?.user ?? Object.values(demos).find(
     (demo) => demo.email === normalizedEmail,
   );
 
-  if (!user || password !== (account?.password ?? demoPassword)) {
+  const expectedPassword =
+  passwordOverrides.get(normalizedEmail) ??
+  account?.password ??
+  demoPassword;
+
+if (!user || password !== expectedPassword) {
     throw new Error('Email or password is incorrect.');
   }
 
@@ -340,306 +388,130 @@ export async function signOut() {
   sessionStorage.removeItem(storageKey);
   sessionStorage.removeItem(employeeSessionKey);
 }
-export async function createBackendProject(project) {
-  const token = sessionStorage.getItem(tokenKey);
-
-  if (!token) {
-    throw new Error('Please sign in again.');
-  }
-
-  const response = await fetch(`${API_URL}/projects`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${token}`,
-    },
-    body: JSON.stringify({
-      projectName: project.name,
-      description: project.description,
-    }),
-  });
-
-  if (!response.ok) {
-    throw new Error(
-      `Could not save project (HTTP ${response.status}).`
-    );
-  }
-  return response.json();
-  
+export function getDemoEmployees() {
+  return [
+    ...defaultEmployees.filter(
+      employee => !deletedEmployeeEmails.has(employee.email)
+    ),
+    ...getCreatedDemoEmployees(),
+  ];
 }
-export async function updateBackendProject(id, project) {
-  const token = sessionStorage.getItem(tokenKey);
 
-  if (!token) {
-    throw new Error('Please sign in again.');
+export function deleteDemoEmployeeAccount(email) {
+  if (!DEMO_MODE || sessionStorage.getItem(storageKey) !== 'manager') {
+    throw new Error('Only managers can delete employees.');
   }
 
-  const response = await fetch(`${API_URL}/projects/${id}`, {
-    method: 'PUT',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${token}`,
-    },
-    body: JSON.stringify({
-      projectName: project.name,
-      description: project.description,
-    }),
-  });
+  const normalizedEmail = email.trim().toLowerCase();
 
-  if (!response.ok) {
-    throw new Error(
-      `Could not update project (HTTP ${response.status}).`
-    );
-  }
-
-  return response.json();
-}
-export async function deleteBackendProject(id) {
-  const token = sessionStorage.getItem(tokenKey);
-
-  if (!token) {
-    throw new Error('Please sign in again.');
-  }
-
-  const response = await fetch(`${API_URL}/projects/${id}`, {
-    method: 'DELETE',
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
-  });
-
-  if (!response.ok) {
-    throw new Error(
-      `Could not delete project (HTTP ${response.status}).`
-    );
-  }
-}
-export async function fetchBackendEmployees(
-  token = sessionStorage.getItem(tokenKey)
-) {
-
-  if (!token) {
-    throw new Error('Please sign in again.');
-  }
-
-  const response = await fetch(`${API_URL}/employees`, {
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
-    cache: 'no-store',
-  });
-
-  if (!response.ok) {
-    throw new Error(
-      `Could not load employees (HTTP ${response.status}).`
-    );
-  }
-
-  const employees = await response.json();
-
-  if (!Array.isArray(employees)) {
-    throw new Error('The backend returned an unexpected employee list.');
-  }
-
-  return employees.map(entry => ({
-  ...entry.employee,
-  skills: entry.skills ?? [],
-  training: entry.training ?? [],
-}));
-}
-export async function createBackendEmployee(employee, password) {
-  const token = sessionStorage.getItem(tokenKey);
-
-  if (!token) {
-    throw new Error('Please sign in again.');
-  }
-
-  const response = await fetch(`${API_URL}/auth/addNewEmployee`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${token}`,
-    },
-    body: JSON.stringify({
-      employee: {
-        name: employee.name,
-        position: employee.position,
-        role: 'EMPLOYEE',
-      },
-      email: employee.email,
-      password,
-    }),
-  });
-
-  if (!response.ok) {
-    throw new Error(
-      `Could not create employee (HTTP ${response.status}).`
-    );
-  }
-}
-export async function deleteBackendEmployee(id) {
-  const token = sessionStorage.getItem(tokenKey);
-
-  if (!token) {
-    throw new Error('Please sign in again.');
-  }
-
-  const response = await fetch(`${API_URL}/employees/${id}`, {
-    method: 'DELETE',
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
-  });
-
-  if (!response.ok) {
-    throw new Error(
-      `Could not delete employee (HTTP ${response.status}).`
-    );
-  }
-}
-export async function fetchBackendAllocations(
-  employeeId,
-  token = sessionStorage.getItem(tokenKey)
-) {
-  if (!token) {
-    throw new Error('Please sign in again.');
-  }
-
-  const response = await fetch(
-    `${API_URL}/projects/employees/${employeeId}`,
-    {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-      cache: 'no-store',
-    }
+  const employee = getDemoEmployees().find(
+    person => person.email === normalizedEmail
   );
 
-  if (!response.ok) {
-    throw new Error(
-      `Could not load allocations (HTTP ${response.status}).`
-    );
+  if (!employee) {
+    throw new Error('Employee not found.');
   }
 
-  const allocations = await response.json();
-
-  if (!Array.isArray(allocations)) {
-    throw new Error('The backend returned an unexpected allocation list.');
-  }
-
-  return allocations;
-}
-export async function createBackendAllocation(allocation) {
-  const token = sessionStorage.getItem(tokenKey);
-
-  if (!token) {
-    throw new Error('Please sign in again.');
-  }
-
-  const response = await fetch(`${API_URL}/allocations`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${token}`,
-    },
-    body: JSON.stringify({
-      employeeId: allocation.employeeId,
-      projectId: allocation.projectId,
-      startDate: allocation.startDate,
-      endDate: allocation.endDate,
-      allocationPercentage: allocation.allocationPercentage,
-    }),
-  });
-if (response.status === 409) {
-  throw new Error(
-    'This assignment would exceed 100% allocation during the selected dates. ' +
-    'Reduce the percentage or choose different dates.'
-  );
-}
-  if (!response.ok) {
-    throw new Error(
-      `Could not save allocation (HTTP ${response.status}).`
-    );
-  }
-}
-export async function updateBackendAllocation(allocation) {
-  const token = sessionStorage.getItem(tokenKey);
-
-  if (!token) {
-    throw new Error('Please sign in again.');
-  }
-
-  const response = await fetch(
-    `${API_URL}/projects/${allocation.projectId}` +
-    `/employees/${allocation.employeeId}`,
-    {
-      method: 'PUT',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify(allocation),
-    }
-  );
-if (response.status === 409) {
-  throw new Error(
-    'This assignment would exceed 100% allocation during the selected dates. ' +
-    'Reduce the percentage or choose different dates.'
-  );
-}
-  if (!response.ok) {
-    throw new Error(
-      `Could not update allocation (HTTP ${response.status}).`
-    );
-  }
-}
-export async function deleteBackendAllocation(projectId, employeeId) {
-  const token = sessionStorage.getItem(tokenKey);
-
-  if (!token) {
-    throw new Error('Please sign in again.');
-  }
-
-  const response = await fetch(
-    `${API_URL}/projects/${projectId}/employees/${employeeId}`,
-    {
-      method: 'DELETE',
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-    }
+  const defaultEmployee = defaultEmployees.find(
+    person => person.email === normalizedEmail
   );
 
-  if (!response.ok) {
-    throw new Error(
-      `Could not remove assignment (HTTP ${response.status}).`
-    );
-  }
-}
-export async function requestBackendProfile(path, method = 'GET', body) {
-  const token = sessionStorage.getItem(tokenKey);
+  const legacyName = defaultEmployee?.name.split(' ')[0];
 
-  const response = await fetch(`${API_URL}${path}`, {
-    method,
-    headers: {
-      Authorization: `Bearer ${token}`,
-      ...(body !== undefined && {
-        'Content-Type': 'application/json',
+  const matchesEmployee = name =>
+    name === employee.name || (legacyName && name === legacyName);
+
+  const updatedProjects = demoProjects.map(project => {
+    const assignedEmployees = (project.assignedEmployees ?? '')
+      .split(',')
+      .map(name => name.trim())
+      .filter(name => name && !matchesEmployee(name));
+
+    return {
+      ...project,
+      assignedEmployees: assignedEmployees.join(', ') || 'Unassigned',
+      ...(project.allocations && {
+        allocations: project.allocations.filter(
+          allocation => !matchesEmployee(allocation.employee)
+        ),
       }),
-    },
-    ...(body !== undefined && {
-      body: JSON.stringify(body),
-    }),
+    };
   });
 
-  if (!response.ok) {
-    throw new Error(
-      `Could not ${method === 'GET' ? 'load' : 'save'} profile changes ` +
-      `(HTTP ${response.status}).`
+  if (defaultEmployee) {
+    deletedEmployeeEmails.add(normalizedEmail);
+
+    sessionStorage.setItem(
+      deletedEmployeesKey,
+      JSON.stringify([...deletedEmployeeEmails])
     );
   }
 
-  if (method === 'GET') {
-    return response.json();
+  createdEmployeeAccounts.delete(normalizedEmail);
+  passwordOverrides.delete(normalizedEmail);
+passwordResetRequests.delete(normalizedEmail);
+
+  localStorage.removeItem(
+    `profile-selections:${normalizedEmail}`
+  );
+
+  saveDemoProjects(updatedProjects);
+
+  return demoManager();
+}
+export function requestPasswordReset(email) {
+  if (!DEMO_MODE) {
+    throw new Error('Password recovery API is not connected.');
   }
+
+  const normalizedEmail = email.trim().toLowerCase();
+
+  const account =
+    createdEmployeeAccounts.get(normalizedEmail)?.user ??
+    Object.values(demos).find(
+      user => user.email === normalizedEmail
+    );
+
+  if (!account || deletedEmployeeEmails.has(normalizedEmail)) {
+    throw new Error('No active demo account found.');
+  }
+
+  const code = crypto.getRandomValues(new Uint32Array(1))[0];
+
+  const verificationCode = String(code % 1000000).padStart(6, '0');
+
+  passwordResetRequests.set(normalizedEmail, {
+    code: verificationCode,
+    expiresAt: Date.now() + 10 * 60 * 1000,
+    attempts: 0,
+  });
+
+  return verificationCode;
+}
+
+export function resetPassword(email, code, newPassword) {
+  if (!DEMO_MODE) {
+    throw new Error('Password recovery API is not connected.');
+  }
+
+  const normalizedEmail = email.trim().toLowerCase();
+  const request = passwordResetRequests.get(normalizedEmail);
+
+  if (deletedEmployeeEmails.has(normalizedEmail) ||
+      !request || Date.now() >= request.expiresAt ||
+      request.attempts >= 5) {
+    throw new Error('Request a new verification code.');
+  }
+
+  if (request.code !== code.trim()) {
+    request.attempts++;
+    throw new Error('Incorrect verification code.');
+  }
+
+  if (checkInitialPassword(newPassword).some(check => !check.passed)) {
+    throw new Error('Password too weak.');
+  }
+
+  passwordOverrides.set(normalizedEmail, newPassword);
+  passwordResetRequests.delete(normalizedEmail);
 }

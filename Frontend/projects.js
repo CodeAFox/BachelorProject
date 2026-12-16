@@ -148,44 +148,28 @@ if (isManager && onUpdate) {
 
   edit.setAttribute('aria-label', `Edit ${project.name}`);
   actionCell.append(edit);
-  const remove = button('Delete', async () => {
-  if (remove.disabled) return;
+  const deleteProject = button('Delete', () => {
+  const confirmed = window.confirm(
+    `Are you sure you want to delete ${project.name}?`
+  );
 
-  if (!window.confirm(`Delete "${project.name}"?`)) return;
+  if (!confirmed) return;
 
-  remove.disabled = true;
+  const projects = user.projects.filter(
+    (existing) => existing !== project
+  );
 
-  try {
-    await deleteBackendProject(project.id);
-  } catch (problem) {
-    message('Could not delete project', problem.message);
-    remove.disabled = false;
-    return;
-  }
+  saveDemoProjects(projects);
 
-  try {
-    const updatedUser = await getSession();
+  onUpdate({ ...user, projects });
+}, 'delete-button');
 
-    if (!updatedUser) {
-      throw new Error('Please sign in again.');
-    }
+deleteProject.setAttribute(
+  'aria-label',
+  `Delete ${project.name}`
+);
 
-    renderProjects(
-      updatedUser,
-      () => onUpdate(updatedUser),
-      onUpdate,
-      buildNav,
-    );
-  } catch (problem) {
-    message(
-      'Project deleted',
-      `Refreshing failed. ${problem.message} Reload the page.`,
-    );
-  }
-});
-
-remove.setAttribute('aria-label', `Delete ${project.name}`);
-actionCell.append(remove);
+actionCell.append(deleteProject);
 }
     }
 

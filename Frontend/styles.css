@@ -909,3 +909,32 @@ main.my-profile-page>.my-profile-card {
   margin: 0;
   color: #475569;
 }
+button.delete-button {
+  color: #b51d33;
+  background: #fff0f2;
+  border: 1px solid #efc4ca;
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-weight: 600;
+}
+
+button.delete-button:hover:not(:disabled) {
+  background: #b51d33;
+  border-color: #b51d33;
+  color: #fff;
+}
+button.forgot-password {
+  justify-self: end;
+  background: transparent;
+  border: none;
+  color: #b51d33;
+  padding: 0;
+  min-height: 24px;
+  font-weight: 600;
+}
+
+button.forgot-password:hover:not(:disabled) {
+  background: transparent;
+  color: #98172a;
+  text-decoration: underline;
+}

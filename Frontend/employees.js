@@ -1,16 +1,17 @@
 import { button, node, shell } from './ui.js';
-import {checkInitialPassword, createBackendEmployee, getCreatedDemoEmployees } from './api.js';
+import {
+  checkInitialPassword,
+  createDemoEmployeeAccount,
+  getDemoEmployees,
+  deleteDemoEmployeeAccount,
+} from './api.js';
 import { renderProfileSelections } from './MyProfile.js';
 import { fetchBackendEmployees, deleteBackendEmployee } from './api.js';
 
-const demoEmployees = [
-  { name: 'Alex Morgan', email: 'alex@example.com', position: 'Developer' },
-  { name: 'Jamie Lee', email: 'jamie@example.com', position: 'Designer' },
-  { name: 'Sam Taylor', email: 'sam@example.com', position: 'Developer' },
-];
+
 
 export function getEmployees(user) {
-  return user.employees ?? [...demoEmployees, ...getCreatedDemoEmployees()];
+  return user.employees ?? getDemoEmployees();
 }
 
 export function renderEmployees(user, navigation, startOnAdd = false) {
@@ -118,47 +119,28 @@ export function renderEmployees(user, navigation, startOnAdd = false) {
         const view = button('View profile', () => showProfile(employee));
         view.setAttribute('aria-label', `View profile for ${employee.name}`);
         row.append(node('td', employee.name), node('td', employee.position));
-        const actionCell = row.insertCell();
-actionCell.append(view);
+        const deleteEmployee = button('Delete', () => {
+  const confirmed = window.confirm(
+    `Are you sure you want to delete ${employee.name}?
+Their account and project assignments will be removed.`
+  );
 
-// Keep manager accounts out of this employee-delete flow.
-if (employee.role === 'EMPLOYEE') {
-  const remove = button('Delete', async () => {
-    if (remove.disabled) return;
+  if (!confirmed) return;
 
-    if (!window.confirm(`Delete "${employee.name}"?`)) return;
+  try {
+    currentUser = deleteDemoEmployeeAccount(employee.email);
+    navigation.dashboard(currentUser);
+  } catch (error) {
+    window.alert(error.message);
+  }
+}, 'delete-button');
 
-    remove.disabled = true;
+deleteEmployee.setAttribute(
+  'aria-label',
+  `Delete ${employee.name}`
+);
 
-    try {
-      await deleteBackendEmployee(employee.id);
-    } catch (problem) {
-      window.alert(problem.message);
-      remove.disabled = false;
-      return;
-    }
-
-    try {
-      const updatedEmployees = await fetchBackendEmployees();
-
-      currentUser = {
-        ...currentUser,
-        employees: updatedEmployees,
-        employeeCount: updatedEmployees.length,
-      };
-
-      showDirectory();
-    } catch (problem) {
-      window.alert(
-        `Employee deleted, but refreshing failed. ${problem.message} ` +
-        'Reload the page.'
-      );
-    }
-  });
-
-  remove.setAttribute('aria-label', `Delete ${employee.name}`);
-  actionCell.append(remove);
-}
+row.insertCell().append(view, deleteEmployee);
       }
 
       if (matches.length === 0) {
