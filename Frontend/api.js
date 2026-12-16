@@ -675,6 +675,7 @@ export async function createBackendAllocation(allocation) {
   return backendRequest('/allocations', 'POST', {
     employeeId: allocation.employeeId,
     projectId: allocation.projectId,
+    allocationId: 0,
     startDate: allocation.startDate,
     endDate: allocation.endDate,
     allocationPercentage: allocation.allocationPercentage,

@@ -195,12 +195,7 @@ public class AllocationDAO implements IAllocationDAO
         {
             statement.setInt(1, projectId);
 
-            int rowsDeleted = statement.executeUpdate();
-
-            if (rowsDeleted == 0)
-            {
-                throw new IllegalArgumentException("Allocation not found");
-            }
+            statement.executeUpdate();
         }
         catch (SQLException e)
         {

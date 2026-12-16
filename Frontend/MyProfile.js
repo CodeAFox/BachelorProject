@@ -192,7 +192,7 @@ export function renderProfileSelections(user, { editable = true } = {}) {
             await requestBackendProfile(
               `/employee/${user.id}/skills`,
               'POST',
-              { name, level },
+              { id: 0, name, level },
             );
           } else if (previous.level !== level) {
             await requestBackendProfile(
@@ -217,7 +217,7 @@ export function renderProfileSelections(user, { editable = true } = {}) {
             await requestBackendProfile(
               `/employee/${user.id}/training`,
               'POST',
-              { name },
+              {id: 0, name },
             );
           }
         }

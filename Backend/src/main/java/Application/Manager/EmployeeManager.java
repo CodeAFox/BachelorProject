@@ -75,6 +75,15 @@ public class EmployeeManager implements IEmployeeManager
    */
   @Override public void deleteEmployee(int id)
   {
+    Employee employee = dbs.getEmployeeDAO().getEmployee(id);
+
+    if (employee.getRole() == Application.Entities.Base.Role.MANAGER)
+    {
+      throw new org.springframework.web.server.ResponseStatusException(
+              org.springframework.http.HttpStatus.FORBIDDEN,
+              "Manager accounts cannot be deleted."
+      );
+    }
     dbs.getSkillDAO().deleteAllSkillsForEmployee(id);
     dbs.getTrainingDAO().deleteAllTrainingForEmployee(id);
 

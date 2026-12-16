@@ -21,15 +21,24 @@ public class ProjectDAO implements IProjectDAO {
             throw new NullSavedToDatabaseException("Project");
         }
 
-        String sql = "INSERT INTO project (name, description) VALUES (?, ?)";
+        String sql = "INSERT INTO project (name, description) " +
+                "VALUES (?, ?) RETURNING project_id";
 
         try (Connection connection = DatabaseConnection.getConnection();
-            PreparedStatement statement = connection.prepareStatement(sql))
+             PreparedStatement statement = connection.prepareStatement(sql))
         {
             statement.setString(1, project.getProjectName());
             statement.setString(2, project.getDescription());
 
-            statement.executeUpdate();
+            try (ResultSet result = statement.executeQuery())
+            {
+                if (!result.next())
+                {
+                    throw new SQLException("No project ID returned");
+                }
+
+                project.setId(result.getInt("project_id"));
+            }
         }
         catch (SQLException e)
         {

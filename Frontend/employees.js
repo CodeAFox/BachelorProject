@@ -6,7 +6,7 @@ import {
   deleteDemoEmployeeAccount,
 } from './api.js';
 import { renderProfileSelections } from './MyProfile.js';
-import { fetchBackendEmployees, deleteBackendEmployee } from './api.js';
+import { fetchBackendEmployees, deleteBackendEmployee, createBackendEmployee,  getSession } from './api.js';
 
 
 
@@ -119,19 +119,37 @@ export function renderEmployees(user, navigation, startOnAdd = false) {
         const view = button('View profile', () => showProfile(employee));
         view.setAttribute('aria-label', `View profile for ${employee.name}`);
         row.append(node('td', employee.name), node('td', employee.position));
-        const deleteEmployee = button('Delete', () => {
+       const deleteEmployee = button('Delete', async () => {
   const confirmed = window.confirm(
-    `Are you sure you want to delete ${employee.name}?
-Their account and project assignments will be removed.`
+    `Are you sure you want to delete ${employee.name}?\n` +
+    'Their account and project assignments will be removed.'
   );
 
-  if (!confirmed) return;
+  if (!confirmed || deleteEmployee.disabled) return;
+
+  deleteEmployee.disabled = true;
+  let deleted = false;
 
   try {
-    currentUser = deleteDemoEmployeeAccount(employee.email);
-    navigation.dashboard(currentUser);
-  } catch (error) {
-    window.alert(error.message);
+    await deleteBackendEmployee(employee.id);
+    deleted = true;
+
+    const updatedUser = await getSession();
+
+    if (!updatedUser) {
+      throw new Error('Please sign in again.');
+    }
+
+    currentUser = updatedUser;
+    showDirectory();
+  } catch (failure) {
+    window.alert(
+      deleted
+        ? `Employee deleted, but refreshing failed. Reload the page. ${failure.message}`
+        : failure.message
+    );
+
+    deleteEmployee.disabled = deleted;
   }
 }, 'delete-button');
 
@@ -140,7 +158,12 @@ deleteEmployee.setAttribute(
   `Delete ${employee.name}`
 );
 
-row.insertCell().append(view, deleteEmployee);
+const actionCell = row.insertCell();
+actionCell.append(view);
+
+if (employee.role?.toLowerCase() !== 'manager') {
+  actionCell.append(deleteEmployee);
+}
       }
 
       if (matches.length === 0) {
