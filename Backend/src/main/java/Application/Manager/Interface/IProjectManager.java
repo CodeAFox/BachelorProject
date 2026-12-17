@@ -1,4 +1,4 @@
-package Application.Manager;
+package Application.Manager.Interface;
 
 import Application.Entities.Base.Project;
 import Application.Exception.NullSavedToDatabaseException;

@@ -28,9 +28,10 @@ public class ProjectController
    * @param project the project that needs to be added
    */
   @PostMapping("/projects")
-  public void addProject(@RequestBody Project project)
+  public Project addProject(@RequestBody Project project)
   {
     manager.getProjectManager().addProject(project);
+    return project;
   }
 
   /**
@@ -39,7 +40,7 @@ public class ProjectController
    * @return The {@link Project} that was retrieved
    */
   @GetMapping("/projects/{id}")
-  public Project getProject(@PathVariable int id)
+  public Project getProject(@PathVariable("id") int id)
   {
     return manager.getProjectManager().getProject(id);
   }
@@ -54,9 +55,10 @@ public class ProjectController
    */
   @GetMapping("/projects")
   public List<Project> getAllProjects(
-      @PathVariable(required = false) String projectNameFilter
+     @RequestParam(name = "projectNameFilter", required = false) String projectNameFilter
   )
   {
+    //String projectNameFilter = "";
     return manager.getProjectManager().getAllProjects(Optional.ofNullable(projectNameFilter));
   }
 
@@ -65,7 +67,7 @@ public class ProjectController
    * @param id The ID of the {@link Project} that needs to be deleted
    */
   @DeleteMapping("/projects/{id}")
-  public void deleteProject(@PathVariable int id)
+  public void deleteProject(@PathVariable("id") int id)
   {
     manager.getProjectManager().deleteProject(id);
   }
@@ -77,7 +79,7 @@ public class ProjectController
    * @return The edited version of the {@link Project} from the database
    */
   @PutMapping("/projects/{id}")
-  public Project editProject(@PathVariable int id, @RequestBody Project edited)
+  public Project editProject(@PathVariable("id") int id, @RequestBody Project edited)
   {
     return manager.getProjectManager().editProject(id, edited);
   }

@@ -1,9 +1,5 @@
 package Application.Entities.Base;
-
-import lombok.AllArgsConstructor;
-import lombok.EqualsAndHashCode;
-import lombok.Getter;
-import lombok.Setter;
+import lombok.*;
 
 /**
  * Entity for containing projects.
@@ -11,14 +7,17 @@ import lombok.Setter;
 @Getter
 @Setter
 @AllArgsConstructor
+@NoArgsConstructor
 @EqualsAndHashCode
 public class Project
 {
+  private int id;
   private String projectName;
   private String description;
 
   public Project(Project copy)
   {
+    id = copy.getId();
     projectName = copy.getProjectName();
     description = copy.getDescription();
   }

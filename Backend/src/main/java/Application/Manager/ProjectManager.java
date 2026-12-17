@@ -3,6 +3,7 @@ package Application.Manager;
 import Application.Database.DatabaseManager;
 import Application.Entities.Base.Project;
 import Application.Exception.NullSavedToDatabaseException;
+import Application.Manager.Interface.IProjectManager;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -61,6 +62,10 @@ public class ProjectManager implements IProjectManager
    */
   public void deleteProject(int id)
   {
+    // Confirm the project exists before removing its allocations.
+    dbs.getProjectDAO().getProject(id);
+
+    dbs.getAllocationDAO().deleteAllAllocationsForProject(id);
     dbs.getProjectDAO().deleteProject(id);
   }
 
@@ -83,7 +88,7 @@ public class ProjectManager implements IProjectManager
    */
   private List<Project> applyFilters(List<Project> projects, Optional<String> projectNameFilter)
   {
-    List<Project> filteredProjects = projects;
+    List<Project> filteredProjects = new ArrayList<>(projects);
     
     if(projectNameFilter.isPresent())
     {

@@ -1,14 +1,17 @@
 import { button, node, shell } from './ui.js';
-import {checkInitialPassword, createDemoEmployeeAccount, getCreatedDemoEmployees } from './api.js';
+import {
+  checkInitialPassword,
+  createDemoEmployeeAccount,
+  getDemoEmployees,
+  deleteDemoEmployeeAccount,
+} from './api.js';
+import { renderProfileSelections } from './MyProfile.js';
+import { fetchBackendEmployees, deleteBackendEmployee, createBackendEmployee,  getSession } from './api.js';
 
-const demoEmployees = [
-  { name: 'Alex Morgan', email: 'alex@example.com', position: 'Developer' },
-  { name: 'Jamie Lee', email: 'jamie@example.com', position: 'Designer' },
-  { name: 'Sam Taylor', email: 'sam@example.com', position: 'Developer' },
-];
+
 
 export function getEmployees(user) {
-  return user.employees ?? [...demoEmployees, ...getCreatedDemoEmployees()];
+  return user.employees ?? getDemoEmployees();
 }
 
 export function renderEmployees(user, navigation, startOnAdd = false) {
@@ -17,7 +20,9 @@ export function renderEmployees(user, navigation, startOnAdd = false) {
   let currentUser = user;
 
   function openPage(title) {
-    const { sidebar, main } = shell(title, 'Manager account', true);
+      const { sidebar, main } = shell(title, 'Manager account', true);
+      sidebar.classList.add('dashboard-sidebar');
+      main.classList.add('dashboard-main', 'employees-page');
     const nav = node('nav');
     nav.setAttribute('aria-label', 'Workspace');
 
@@ -43,7 +48,7 @@ export function renderEmployees(user, navigation, startOnAdd = false) {
 
     const actions = node('div', undefined, 'actions');
     actions.append(
-      button('+ Add employee', showAddEmployee),
+      button('+ Add employee', showAddEmployee, 'employee-add-button'),
       button('View availability', () => navigation.availability(currentUser)),
     );
 
@@ -59,7 +64,15 @@ export function renderEmployees(user, navigation, startOnAdd = false) {
     allPositions.value = '';
     position.append(allPositions);
 
-    const positions = [...new Set(employees.map((employee) => employee.position))];
+    const positions = [...new Set([
+  'Software Engineer',
+  'Developer',
+  'Designer',
+  'QA Engineer',
+  'Project Manager',
+  'Business Analyst',
+  ...employees.map(employee => employee.position).filter(Boolean),
+])];
     for (const name of positions.sort()) {
       const option = node('option', name);
       option.value = name;
@@ -106,7 +119,51 @@ export function renderEmployees(user, navigation, startOnAdd = false) {
         const view = button('View profile', () => showProfile(employee));
         view.setAttribute('aria-label', `View profile for ${employee.name}`);
         row.append(node('td', employee.name), node('td', employee.position));
-        row.insertCell().append(view);
+       const deleteEmployee = button('Delete', async () => {
+  const confirmed = window.confirm(
+    `Are you sure you want to delete ${employee.name}?\n` +
+    'Their account and project assignments will be removed.'
+  );
+
+  if (!confirmed || deleteEmployee.disabled) return;
+
+  deleteEmployee.disabled = true;
+  let deleted = false;
+
+  try {
+    await deleteBackendEmployee(employee.id);
+    deleted = true;
+
+    const updatedUser = await getSession();
+
+    if (!updatedUser) {
+      throw new Error('Please sign in again.');
+    }
+
+    currentUser = updatedUser;
+    showDirectory();
+  } catch (failure) {
+    window.alert(
+      deleted
+        ? `Employee deleted, but refreshing failed. Reload the page. ${failure.message}`
+        : failure.message
+    );
+
+    deleteEmployee.disabled = deleted;
+  }
+}, 'delete-button');
+
+deleteEmployee.setAttribute(
+  'aria-label',
+  `Delete ${employee.name}`
+);
+
+const actionCell = row.insertCell();
+actionCell.append(view);
+
+if (employee.role?.toLowerCase() !== 'manager') {
+  actionCell.append(deleteEmployee);
+}
       }
 
       if (matches.length === 0) {
@@ -142,20 +199,55 @@ export function renderEmployees(user, navigation, startOnAdd = false) {
         (uniqueFirstName && names.includes(firstName));
     });
 
-    main.append(
-      node('p', `Full name: ${employee.name}`),
-      node('p', `Email: ${employee.email}`),
-      node('p', `Position: ${employee.position}`),
-      node('h2', 'Assigned projects'),
-    );
+   const detailsCard = node('section', undefined, 'employee-profile-card');
+detailsCard.setAttribute('aria-label', 'Employee details');
 
-    if (projects.length) {
-      const list = node('ul');
-      for (const project of projects) list.append(node('li', project.name));
-      main.append(list);
-    } else {
-      main.append(node('p', 'No assigned projects.'));
-    }
+const details = node('div', undefined, 'employee-profile-details');
+
+for (const [label, value] of [
+  ['Full name', employee.name],
+  ['Email', employee.email],
+  ['Position', employee.position],
+]) {
+  const field = node('p');
+  field.append(node('strong', `${label}:`), ` ${value}`);
+  details.append(field);
+}
+
+detailsCard.append(details);
+
+const projectsCard = node('section', undefined, 'employee-profile-card');
+projectsCard.append(node('h2', 'Assigned projects'));
+
+if (projects.length) {
+  const list = node('ul', undefined, 'employee-profile-projects');
+  for (const project of projects) {
+    const allocation = project.allocations?.find(
+  (entry) => entry.employee === employee.name,
+);
+const percentage = allocation?.percent;
+
+const item = node('li');
+item.append(
+  node('span', project.name),
+  node(
+    'span',
+    percentage == null ? 'Not set' : `${percentage}%`,
+    'employee-project-allocation',
+  ),
+);
+list.append(item);
+  }
+  projectsCard.append(list);
+} else {
+  projectsCard.append(node('p', 'No assigned projects.'));
+}
+
+main.append(
+  detailsCard,
+  projectsCard,
+  renderProfileSelections(employee, { editable: false }),
+);
 
     const actions = node('div', undefined, 'actions');
     actions.append(button('Back to Employees', showDirectory));
@@ -164,7 +256,10 @@ export function renderEmployees(user, navigation, startOnAdd = false) {
 
   function showAddEmployee() {
     const main = openPage('Add employee');
-    const form = node('form');
+    main.classList.add('dashboard-main', 'employee-form-page');
+    main.previousElementSibling.classList.add('dashboard-sidebar');
+
+const form = node('form', undefined, 'employee-form');
 
     function appendField(label, type) {
       const wrapper = node('label', label);
@@ -227,9 +322,17 @@ placeholder.disabled = true;
 placeholder.selected = true;
 position.append(placeholder);
 
-const positions = [...new Set(
-  getEmployees(currentUser).map((employee) => employee.position),
-)].sort();
+const positions = [...new Set([
+  'Software Engineer',
+  'Developer',
+  'Designer',
+  'QA Engineer',
+  'Project Manager',
+  'Business Analyst',
+  ...getEmployees(currentUser)
+    .map((employee) => employee.position)
+    .filter(Boolean),
+])].sort();
 
 for (const name of positions) {
   const option = node('option', name);
@@ -252,8 +355,10 @@ form.append(positionLabel);
     form.append(error, actions);
     main.append(form);
 
-    form.addEventListener('submit', (event) => {
+    form.addEventListener('submit', async (event) => {
         event.preventDefault();
+        if (save.disabled) return;
+error.hidden = true;
         if (checkInitialPassword(password.value).some(({ passed }) => !passed)) {
   passwordError.textContent = 'Password too weak';
   passwordError.hidden = false;
@@ -280,31 +385,68 @@ password.removeAttribute('aria-invalid');
       }
 
       if (employees.some((existing) =>
-        existing.email.toLowerCase() === employee.email ||
+        (existing.email ?? '').toLowerCase() === employee.email ||
         existing.name.toLowerCase() === employee.name.toLowerCase(),
       )) {
         error.textContent = 'An employee with that name or email already exists.';
         error.hidden = false;
         return;
         }
-        try {
-          createDemoEmployeeAccount(employee, password.value);
-          } catch (failure) {
-          error.textContent = failure.message;
-          error.hidden = false;
-         return;
-          }
+        save.disabled = true;
 
-      currentUser = {
-        ...currentUser,
-        employees: [...employees, employee],
-        employeeCount: employees.length + 1,
-      };
+try {
+  await createBackendEmployee(employee, password.value);
+} catch (failure) {
+  error.textContent = failure.message;
+  error.hidden = false;
+  save.disabled = false;
+  return;
+}
 
+password.value = '';
+
+try {
+  const updatedEmployees = await fetchBackendEmployees();
+
+  currentUser = {
+    ...currentUser,
+    employees: updatedEmployees,
+    employeeCount: updatedEmployees.length,
+  };
+
+  showDirectory();
+} catch (failure) {
+  error.textContent =
+    `Employee created, but refreshing failed. ${failure.message} ` +
+    'Reload the page; do not create the account again.';
+  error.hidden = false;
+}
       showDirectory();
     });
   }
 
-  if (startOnAdd) showAddEmployee();
-  else showDirectory();
+  async function loadEmployees() {
+  const main = openPage('Employees');
+  main.append(node('p', 'Loading employees…'));
+
+  try {
+    const employees = await fetchBackendEmployees();
+
+    currentUser = {
+      ...currentUser,
+      employees,
+      employeeCount: employees.length,
+    };
+
+    if (startOnAdd) showAddEmployee();
+    else showDirectory();
+  } catch (problem) {
+    main.replaceChildren(
+      node('p', problem.message, 'error'),
+      button('Try again', loadEmployees),
+    );
+  }
+}
+
+loadEmployees();
 }
