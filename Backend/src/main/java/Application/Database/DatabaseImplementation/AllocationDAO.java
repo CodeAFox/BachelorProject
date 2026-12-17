@@ -184,4 +184,22 @@ public class AllocationDAO implements IAllocationDAO
             throw new RuntimeException("Could not delete allocation", e);
         }
     }
+
+    @Override
+    public void deleteAllAllocationsForProject(int projectId) {
+        String sql = "DELETE FROM allocation " +
+                "WHERE project_id = ?";
+
+        try (Connection connection = DatabaseConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql))
+        {
+            statement.setInt(1, projectId);
+
+            statement.executeUpdate();
+        }
+        catch (SQLException e)
+        {
+            throw new RuntimeException("Could not delete allocation", e);
+        }
+    }
 }

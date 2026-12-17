@@ -1,4 +1,5 @@
 import { button, node, shell } from './ui.js';
+import { requestBackendProfile } from './api.js';
 
 export function renderMyProfile(user, nav) {
   const account = user.role === 'manager' ? 'Manager' : 'Employee';
@@ -50,11 +51,9 @@ const trainingOptions = [
 ];
 
 export function renderProfileSelections(user, { editable = true } = {}) {
-  const email = user.email?.trim().toLowerCase();
-  const storageKey = `profile-selections:${email}`;
-  let saved = (email && JSON.parse(localStorage.getItem(storageKey))) || {
-    skills: [],
-    trainings: [],
+  let saved = {
+    skills: user.skills ?? [],
+    training: user.training ?? [],
   };
 
   const section = node(
@@ -62,66 +61,215 @@ export function renderProfileSelections(user, { editable = true } = {}) {
     undefined,
     editable ? 'my-profile-card' : 'employee-profile-card',
   );
- function showProfileSelections() {
-  const header = node('div', undefined, 'profile-selections-header');
-header.append(node('h2', 'Skills and training'));
 
-if (editable) {
-  header.append(
-    button('Edit profile', editProfileSelections, 'profile-edit-button'),
-  );
-}
+  function remember(profile) {
+    saved = {
+      skills: profile.skills ?? [],
+      training: profile.training ?? [],
+    };
 
-  const skills = node('section', undefined, 'profile-skills-panel');
-  skills.append(
-    node('h3', 'Skills'),
-    selectionList(saved.skills, 'No skills selected.'),
-  );
+    user.skills = saved.skills;
+    user.training = saved.training;
+  }
 
-  const training = node('section', undefined, 'profile-training-panel');
-  training.append(
-    node('h3', 'Completed training'),
-    selectionList(saved.trainings, 'No training selected.'),
-  );
+  function showProfileSelections() {
+    const header = node('div', undefined, 'profile-selections-header');
+    header.append(node('h2', 'Skills and training'));
 
-  const panels = node('div', undefined, 'profile-selections-grid');
-  panels.append(skills, training);
+    if (editable) {
+      header.append(
+        button('Edit profile', editProfileSelections, 'profile-edit-button'),
+      );
+    }
 
-  section.replaceChildren(header, panels);
-}
+    const skills = node('section', undefined, 'profile-skills-panel');
+    skills.append(
+      node('h3', 'Skills'),
+      selectionList(
+        saved.skills.map(skill => `${skill.name} — ${skill.level}`),
+        'No skills selected.',
+      ),
+    );
+
+    const training = node('section', undefined, 'profile-training-panel');
+    training.append(
+      node('h3', 'Completed training'),
+      selectionList(
+        saved.training.map(item => item.name),
+        'No training selected.',
+      ),
+    );
+
+    const panels = node('div', undefined, 'profile-selections-grid');
+    panels.append(skills, training);
+    section.replaceChildren(header, panels);
+  }
+
   function editProfileSelections() {
-    const skills = createSelectionEditor('Skills', skillOptions, saved.skills);
+    const skills = createSelectionEditor(
+      'Skills',
+      [...new Set([...skillOptions, ...saved.skills.map(item => item.name)])],
+      saved.skills.map(item => item.name),
+    );
+
     const trainings = createSelectionEditor(
       'Completed training',
-      trainingOptions,
-      saved.trainings,
+      [...new Set([
+        ...trainingOptions,
+        ...saved.training.map(item => item.name),
+      ])],
+      saved.training.map(item => item.name),
     );
 
-    const actions = node('div', undefined, 'actions');
-    actions.append(
-      button('Save changes', () => {
-        saved = {
-          skills: skills.getValues(),
-          trainings: trainings.getValues(),
-        };
-        localStorage.setItem(storageKey, JSON.stringify(saved));
-        showProfileSelections();
-      }),
-      button('Cancel', showProfileSelections),
+    const levels = new Map(
+      saved.skills.map(skill => [skill.name, skill.level]),
     );
+
+    const levelPanel = node('div');
+    const error = node('p', undefined, 'error');
+    error.setAttribute('role', 'alert');
+    error.hidden = true;
+
+    function showLevels() {
+      levelPanel.replaceChildren();
+
+      for (const name of skills.getValues()) {
+        const label = node('label', `Level for ${name}`);
+        const select = node('select');
+
+        for (const level of ['LOW', 'MEDIUM', 'HIGH']) {
+          const option = node('option', level);
+          option.value = level;
+          select.append(option);
+        }
+
+        select.value = levels.get(name) ?? 'LOW';
+        levels.set(name, select.value);
+
+        select.addEventListener('change', () => {
+          levels.set(name, select.value);
+        });
+
+        label.append(select);
+        levelPanel.append(label);
+      }
+    }
+
+    // Refresh level controls after adding or removing a skill.
+    skills.element.addEventListener('click', showLevels);
+    showLevels();
+
+    const save = button('Save changes', async () => {
+      if (save.disabled) return;
+
+      save.disabled = true;
+      cancel.disabled = true;
+      error.hidden = true;
+
+      try {
+        // Read current data first so retries do not duplicate saved entries.
+        const current = await requestBackendProfile(`/employees/${user.id}`);
+
+        const wantedSkills = skills.getValues();
+        const wantedTraining = trainings.getValues();
+
+        for (const skill of current.skills ?? []) {
+          if (!wantedSkills.includes(skill.name)) {
+            await requestBackendProfile(
+              `/employees/${user.id}/skills/${skill.id}`,
+              'DELETE',
+            );
+          }
+        }
+
+        for (const name of wantedSkills) {
+          const previous = (current.skills ?? [])
+            .find(skill => skill.name === name);
+
+          const level = levels.get(name) ?? 'LOW';
+
+          if (!previous) {
+            await requestBackendProfile(
+              `/employee/${user.id}/skills`,
+              'POST',
+              { id: 0, name, level },
+            );
+          } else if (previous.level !== level) {
+            await requestBackendProfile(
+              `/employees/${user.id}/skills/${previous.id}`,
+              'PUT',
+              { id: previous.id, name, level },
+            );
+          }
+        }
+
+        for (const training of current.training ?? []) {
+          if (!wantedTraining.includes(training.name)) {
+            await requestBackendProfile(
+              `/employees/${user.id}/training/${training.id}`,
+              'DELETE',
+            );
+          }
+        }
+
+        for (const name of wantedTraining) {
+          if (!(current.training ?? []).some(item => item.name === name)) {
+            await requestBackendProfile(
+              `/employee/${user.id}/training`,
+              'POST',
+              {id: 0, name },
+            );
+          }
+        }
+
+        remember(await requestBackendProfile(`/employees/${user.id}`));
+        showProfileSelections();
+      } catch (failure) {
+        error.textContent =
+          `${failure.message} Some changes may already be saved. ` +
+          'You can retry Save changes.';
+        error.hidden = false;
+      } finally {
+        save.disabled = false;
+        cancel.disabled = false;
+      }
+    });
+
+    const cancel = button('Cancel', async () => {
+      cancel.disabled = true;
+      save.disabled = true;
+
+      try {
+        remember(await requestBackendProfile(`/employees/${user.id}`));
+        showProfileSelections();
+      } catch (failure) {
+        error.textContent = failure.message;
+        error.hidden = false;
+        cancel.disabled = false;
+        save.disabled = false;
+      }
+    });
+
+    const actions = node('div', undefined, 'actions');
+    actions.append(save, cancel);
 
     section.replaceChildren(
       node('h2', 'Edit profile'),
       skills.element,
+      levelPanel,
       trainings.element,
+      error,
       actions,
     );
+
     skills.focus();
   }
 
   showProfileSelections();
   return section;
 }
+
+ 
 
 function selectionList(values, emptyText) {
   if (values.length === 0) return node('p', emptyText);

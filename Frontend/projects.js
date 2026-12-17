@@ -1,6 +1,15 @@
 import { button, message, node, shell } from "./ui.js";
 import { getEmployees } from './employees.js';
-import { saveDemoProjects } from './api.js';
+import {
+  createBackendProject,
+  updateBackendProject,
+  deleteBackendProject,
+  getSession,
+  createBackendAllocation,
+updateBackendAllocation,
+  fetchBackendAllocations,
+deleteBackendAllocation
+} from './api.js';
 
 
 export function renderProjects(user, onBack, onUpdate, buildNav) {
@@ -97,12 +106,24 @@ if (buildNav) {
   row.append(node('td', allocation == null ? '—' : `${allocation}%`));
 }
 
-      const details = button("View details", () => {
-        message(
-          project.name,
-          project.description || "No description available.",
-        );
-      });
+ const details = button('View details', () => {
+  const description =
+    project.description || 'No description available.';
+
+  const assignments = (project.allocations ?? []).map(allocation =>
+    `${allocation.employee}: ${allocation.percent}% ` +
+    `(${allocation.startDate || 'Not set'} to ` +
+    `${allocation.endDate || 'Not set'})`
+  );
+
+  message(
+    project.name,
+    `${description} • Assigned employees: ` +
+    (assignments.length
+      ? assignments.join('; ')
+      : 'No saved assignments.')
+  );
+});
       details.setAttribute("aria-label", `View details for ${project.name}`);
       const actionCell = row.insertCell();
 actionCell.append(details);
@@ -127,20 +148,35 @@ if (isManager && onUpdate) {
 
   edit.setAttribute('aria-label', `Edit ${project.name}`);
   actionCell.append(edit);
-  const deleteProject = button('Delete', () => {
-  const confirmed = window.confirm(
+  const deleteProject = button('Delete', async () => {
+  if (!window.confirm(
     `Are you sure you want to delete ${project.name}?`
-  );
+  )) return;
 
-  if (!confirmed) return;
+  deleteProject.disabled = true;
+  let deleted = false;
 
-  const projects = user.projects.filter(
-    (existing) => existing !== project
-  );
+  try {
+    await deleteBackendProject(project.id);
+    deleted = true;
 
-  saveDemoProjects(projects);
+    const updatedUser = await getSession();
 
-  onUpdate({ ...user, projects });
+    if (!updatedUser) {
+      throw new Error('Please sign in again.');
+    }
+
+    onUpdate(updatedUser);
+  } catch (failure) {
+    message(
+      deleted ? 'Project deleted' : 'Could not delete project',
+      deleted
+        ? `Refreshing failed. Reload the page. ${failure.message}`
+        : failure.message,
+    );
+
+    deleteProject.disabled = deleted;
+  }
 }, 'delete-button');
 
 deleteProject.setAttribute(
@@ -189,6 +225,8 @@ main.classList.add('dashboard-main', 'project-form-page');
 
   const descriptionLabel = node('label', 'Description (optional)');
   descriptionLabel.htmlFor = descriptionInput.id;
+ 
+
 
   const error = node('p', '', 'error');
   error.setAttribute('role', 'alert');
@@ -206,6 +244,15 @@ const draftPercentages = new Map(
   (existingProject?.allocations ?? []).map(
     ({ employee, percent }) => [employee, String(percent)],
   ),
+  );
+  const draftDates = new Map(
+  (existingProject?.allocations ?? []).map(allocation => [
+    allocation.employee,
+    {
+      startDate: allocation.startDate ?? '',
+      endDate: allocation.endDate ?? '',
+    },
+  ])
 );
 
 const allocationFields = new Map();
@@ -221,16 +268,11 @@ function showAllocationFields() {
   allocationFields.clear();
 
   for (const employee of assignedEmployees) {
-    const remaining = 100 - allocatedPercent(
-      user.projects,
-      employee,
-      existingProject,
-    );
-
+   
     const input = node('input');
     input.type = 'number';
     input.min = '0';
-    input.max = String(Math.max(0, remaining));
+    input.max = '100';
     input.step = '1';
     input.required = true;
     input.value = draftPercentages.get(employee) ?? '0';
@@ -240,13 +282,45 @@ function showAllocationFields() {
     });
 
     const label = node(
-      'label',
-      `Allocation (%) for ${employee} · ${Math.max(0, remaining)}% available for this project`,
-    );
-
+  'label',
+  `Allocation (%) for ${employee}`
+);
     label.append(input);
     allocationSection.append(label);
     allocationFields.set(employee, input);
+    const dates = draftDates.get(employee) ?? {
+  startDate: '',
+  endDate: '',
+};
+draftDates.set(employee, dates);
+
+const startInput = node('input');
+startInput.type = 'date';
+startInput.required = true;
+startInput.value = dates.startDate;
+
+const endInput = node('input');
+endInput.type = 'date';
+endInput.required = true;
+endInput.value = dates.endDate;
+endInput.min = startInput.value;
+
+startInput.addEventListener('input', () => {
+  dates.startDate = startInput.value;
+  endInput.min = startInput.value;
+});
+
+endInput.addEventListener('input', () => {
+  dates.endDate = endInput.value;
+});
+
+const startLabel = node('label', `Start date for ${employee}`);
+startLabel.append(startInput);
+
+const endLabel = node('label', `End date for ${employee}`);
+endLabel.append(endInput);
+
+allocationSection.append(startLabel, endLabel);
   }
 }
 
@@ -288,45 +362,157 @@ form.append(
   actions,
 );
   main.append(form);
+  assignmentPanel.hidden = false;
+  let savedProjectId = existingProject?.id ?? null;
+let creationAttempted = false;
+  form.addEventListener('submit', async event => {
+  event.preventDefault();
 
-  form.addEventListener('submit', event => {
-    event.preventDefault();
+  if (save.disabled) return;
 
-    const name = nameInput.value.trim();
+  error.hidden = true;
 
-    if (!name) {
-      error.textContent = 'Enter a project name.';
-      error.hidden = false;
-      nameInput.focus();
-      return;
-    }
-   const allocations = [...allocationFields].map(([employee, input]) => ({
-  employee,
-  percent: input.valueAsNumber,
-}));
+  const name = nameInput.value.trim();
 
-if (allocations.length === 0) {
-  allocations.push({ employee: user.name, percent: 0 });
+  if (!name) {
+    error.textContent = 'Enter a project name.';
+    error.hidden = false;
+    nameInput.focus();
+    return;
+  }
+
+  for (const employeeName of assignedEmployees) {
+  const dates = draftDates.get(employeeName);
+  const percent = Number(draftPercentages.get(employeeName));
+
+  if (
+    !dates?.startDate ||
+    !dates?.endDate ||
+    dates.endDate < dates.startDate ||
+    !Number.isInteger(percent) ||
+    percent < 1 ||
+    percent > 100
+  ) {
+    error.textContent =
+      `For ${employeeName}, enter valid dates and a percentage from 1 to 100.`;
+    error.hidden = false;
+    return;
+  }
 }
-   const updatedProject = {
-  ...existingProject,
+
+  save.disabled = true;
+
+  try {
+   const projectData = {
   name,
-     description: descriptionInput.value.trim(),
-    allocations,
-    assignedEmployees: assignedEmployees.length
-    ? assignedEmployees.join(', ')
-    : user.name,
+  description: descriptionInput.value.trim()
 };
 
-const projects = [...user.projects];
-if (existingProject) {
-  projects[projectIndex] = updatedProject;
+if (savedProjectId !== null) {
+  await updateBackendProject(savedProjectId, projectData);
 } else {
-  projects.push(updatedProject);
+  creationAttempted = true;
+
+  const createdProject = await createBackendProject(projectData);
+
+  if (!Number.isInteger(createdProject.id)) {
+    throw new Error(
+      'Project creation returned no valid ID. Reload before trying again.'
+    );
+  }
+
+  savedProjectId = createdProject.id;
 }
-saveDemoProjects(projects);
-onSave({ ...user, projects });
-  });
+
+if (existingProject) {
+  const removedEmployeeIds = [...new Set(
+  (existingProject.allocations ?? [])
+    .filter(allocation =>
+      !assignedEmployees.includes(allocation.employee)
+    )
+    .map(allocation => allocation.employeeId)
+)];
+
+for (const employeeId of removedEmployeeIds) {
+  await deleteBackendAllocation(
+    existingProject.id,
+    employeeId
+  );
+}
+} // End existing-project removal logic
+
+for (const employeeName of assignedEmployees) {
+  const matches = getEmployees(user).filter(
+    employee => employee.name === employeeName
+  );
+
+  if (matches.length !== 1) {
+    throw new Error(
+      `Could not uniquely identify ${employeeName}.`
+    );
+  }
+
+  const employee = matches[0];
+  const dates = draftDates.get(employeeName);
+
+  const savedAllocations =
+    await fetchBackendAllocations(employee.id);
+
+  const previous = savedAllocations.find(
+    allocation => allocation.projectId === savedProjectId  );
+
+  const allocation = {
+    employeeId: employee.id,
+    projectId: savedProjectId,
+    startDate: dates.startDate,
+    endDate: dates.endDate,
+    allocationPercentage: Number(
+      draftPercentages.get(employeeName)
+    ),
+  };
+
+  if (previous) {
+    await updateBackendAllocation({
+      ...allocation,
+      allocationId: previous.allocationId,
+    });
+  } else {
+    await createBackendAllocation(allocation);
+  }
+}
+  } catch (problem) {
+    const creationUncertain =
+  creationAttempted && savedProjectId === null;
+
+error.textContent = creationUncertain
+  ? `${problem.message} Creation could not be confirmed. ` +
+    'Reload and check the project list before creating it again.'
+  : savedProjectId !== null
+    ? `Project saved, but some changes may be incomplete. ` +
+      `${problem.message} You can retry Save.`
+    : problem.message;
+
+error.hidden = false;
+save.disabled = creationUncertain;
+return;
+  }
+
+  // Creation succeeded. Keep saving disabled to prevent duplicates.
+  try {
+    const updatedUser = await getSession();
+
+    if (!updatedUser) {
+      throw new Error('Please sign in again.');
+    }
+
+    onSave(updatedUser);
+  } catch (problem) {
+    error.textContent =
+      `Project saved, but refreshing failed. ${problem.message} ` +
+      'Reload the page; do not create it again.';
+    error.hidden = false;
+  }
+});
 }
 
 const demoEmployees = [
@@ -459,7 +645,7 @@ main.classList.add('dashboard-main', 'capacity-page');
   table.setAttribute('aria-label', 'Employee capacity');
 
   const header = table.createTHead().insertRow();
-  for (const title of ['Employee', 'Allocated', 'Remaining']) {
+  for (const title of ['Employee', 'Projects today', 'Allocated', 'Remaining']) {
     const heading = node('th', title);
     heading.scope = 'col';
     header.append(heading);
@@ -472,11 +658,44 @@ main.classList.add('dashboard-main', 'capacity-page');
     }
   }
 
-  const body = table.createTBody();
- for (const employee of employees) {
-  const allocated = allocatedPercent(user.projects, employee);
+ const body = table.createTBody();
+
+function showToday() {
+  body.replaceChildren();
+
+  for (const employee of employees) {
+ const now = new Date();
+const today =
+  `${now.getFullYear()}-` +
+  `${String(now.getMonth() + 1).padStart(2, '0')}-` +
+  `${String(now.getDate()).padStart(2, '0')}`;
+
+const allocated = user.projects.reduce((total, project) => {
+  return total + (project.allocations ?? [])
+    .filter(allocation =>
+      allocation.employee === employee &&
+      allocation.startDate &&
+      allocation.endDate &&
+      allocation.startDate <= today &&
+      allocation.endDate >= today
+    )
+    .reduce((sum, allocation) => sum + allocation.percent, 0);
+}, 0);
   const remaining = 100 - allocated;
 
+  const projectsToday = user.projects.flatMap(project =>
+  (project.allocations ?? [])
+    .filter(allocation =>
+      allocation.employee === employee &&
+      allocation.startDate &&
+      allocation.endDate &&
+      allocation.startDate <= today &&
+      allocation.endDate >= today
+    )
+    .map(allocation =>
+      `${project.name}: ${allocation.percent}%`
+    )
+);
   const remainingCell = node('td', `${remaining}%`, 'capacity-remaining');
 
   const meter = node('meter', undefined, 'capacity-meter');
@@ -486,16 +705,39 @@ main.classList.add('dashboard-main', 'capacity-page');
   meter.setAttribute('aria-label', `Remaining capacity for ${employee}`);
 
   remainingCell.append(meter);
-
-  body.insertRow().append(
-    node('td', employee),
-    node('td', `${allocated}%`),
-    remainingCell,
-  );
+body.insertRow().append(
+  node('td', employee),
+  node(
+    'td',
+    projectsToday.length
+      ? projectsToday.join('; ')
+      : 'No assignments today'
+  ),
+  node('td', `${allocated}%`),
+  remainingCell,
+);
 
   }
-
+}
   const wrapper = node('div', undefined, 'table-wrap');
   wrapper.append(table);
   main.append(wrapper);
+  showToday();
+
+let displayedDay = new Date().toDateString();
+
+const dayCheck = window.setInterval(() => {
+  // Stop checking after leaving this page.
+  if (!main.isConnected) {
+    window.clearInterval(dayCheck);
+    return;
+  }
+
+  const currentDay = new Date().toDateString();
+
+  if (currentDay !== displayedDay) {
+    displayedDay = currentDay;
+    showToday();
+  }
+}, 1000);
 }

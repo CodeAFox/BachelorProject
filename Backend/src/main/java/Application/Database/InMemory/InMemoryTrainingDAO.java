@@ -45,11 +45,33 @@ public class InMemoryTrainingDAO implements ITrainingDAO
    * @param employeeId The ID of the {@link Application.Entities.Base.Employee}
    * @param training The {@link Training} entity
    */
-  @Override public void addTrainingToEmployee(int employeeId, Training training)
+  @Override
+  public void addTrainingToEmployee(int employeeId, Training training)
   {
-    employees.stream().filter(employee -> employee.getEmployee().getId() == employeeId)
-        .findFirst().orElseThrow()
-        .getTraining().add(training);
+    EmployeeSkillAndTraining employee = employees.stream()
+            .filter(entry -> entry.getEmployee().getId() == employeeId)
+            .findFirst()
+            .orElse(null);
+
+    if (employee == null)
+    {
+      employee = new EmployeeSkillAndTraining(
+              InMemoryEmployeeDAO.getInstance().getEmployee(employeeId),
+              new ArrayList<>(),
+              new ArrayList<>()
+      );
+      employees.add(employee);
+    }
+
+    List<Training> trainings = new ArrayList<>(employee.getTraining());
+
+    training.setId(trainings.stream()
+            .mapToInt(Training::getId)
+            .max()
+            .orElse(0) + 1);
+
+    trainings.add(training);
+    employee.setTraining(trainings);
   }
 
   /**

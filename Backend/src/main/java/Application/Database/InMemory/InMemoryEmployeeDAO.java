@@ -13,6 +13,7 @@ import java.util.List;
 public class InMemoryEmployeeDAO implements IEmployeeDAO
 {
   private ArrayList<EmployeeAuthenticationDTO> employees = new ArrayList<>();
+  private int nextId = 2;
   public static InMemoryEmployeeDAO instance;
 
   private InMemoryEmployeeDAO()
@@ -45,7 +46,12 @@ public class InMemoryEmployeeDAO implements IEmployeeDAO
     {
       throw new NullSavedToDatabaseException("Employee");
     }
+    if (employee.getEmployee() == null)
+    {
+      throw new NullSavedToDatabaseException("Employee");
+    }
 
+    employee.getEmployee().setId(nextId++);
     employees.add(employee);
   }
 
@@ -56,7 +62,7 @@ public class InMemoryEmployeeDAO implements IEmployeeDAO
    */
   public Employee getEmployee(int id)
   {
-    return employees.get(id).getEmployee();
+    return employees.get(findEmployeeIndex(id)).getEmployee();
   }
 
   /**
@@ -75,7 +81,7 @@ public class InMemoryEmployeeDAO implements IEmployeeDAO
    */
   @Override public void deleteEmployee(int id)
   {
-    employees.remove(id);
+    employees.remove(findEmployeeIndex(id));
   }
 
   /**
@@ -86,15 +92,32 @@ public class InMemoryEmployeeDAO implements IEmployeeDAO
    */
   @Override public Employee editEmployee(int id, Employee employee)
   {
-    EmployeeAuthenticationDTO temp = employees.get(id);
-    temp.setEmployee(employee);
-    employees.set(id, temp);
+    int index = findEmployeeIndex(id);
 
-    return employees.get(id).getEmployee();
+    EmployeeAuthenticationDTO temp = employees.get(index);
+    employee.setId(id);
+    temp.setEmployee(employee);
+    employees.set(index, temp);
+
+    return temp.getEmployee();
   }
 
   @Override public EmployeeAuthenticationDTO getEmployeeByEmail(String email)
   {
     return employees.stream().filter(employee -> employee.getEmail().equals(email)).findFirst().orElse(null);
+  }
+  private int findEmployeeIndex(int id)
+  {
+    for (int index = 0; index < employees.size(); index++)
+    {
+      if (employees.get(index).getEmployee().getId() == id)
+      {
+        return index;
+      }
+    }
+
+    throw new IllegalArgumentException(
+            "Employee with ID " + id + " was not found."
+    );
   }
 }

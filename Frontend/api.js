@@ -1,5 +1,5 @@
-// Set DEMO_MODE to false only after implementing the session API in README.md.
-const DEMO_MODE = true;
+// Login now uses the backend JWT API.
+const DEMO_MODE = false;
 const storageKey = 'workspace-demo-role';
 const demoPassword = 'workspace-demo';
 const employeeSessionKey = 'workspace-demo-employee-email';
@@ -56,15 +56,187 @@ const demos = {
   employee: { role: 'employee', name: 'Alex Morgan', email: 'alex@example.com', position: 'Developer', profileStatus: 'Up to date', projects: projects.slice(0, 2) }
 };
 
-async function request(method, body) {
-  const response = await fetch('/api/session', {
-    method, credentials: 'same-origin', cache: 'no-store',
-    ...(body && { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+const API_URL = 'http://localhost:8080';
+const tokenKey = 'workspace-auth-token';
+
+function readToken(token) {
+  try {
+    const payload = token.split('.')[1];
+    const base64 = payload
+      .replace(/-/g, '+')
+      .replace(/_/g, '/');
+
+    const padded = base64.padEnd(
+      Math.ceil(base64.length / 4) * 4,
+      '='
+    );
+
+    const bytes = Uint8Array.from(
+      atob(padded),
+      character => character.charCodeAt(0)
+    );
+
+    return JSON.parse(new TextDecoder().decode(bytes));
+  } catch {
+    throw new Error('The backend returned an invalid login token.');
+  }
+}
+
+async function loadBackendUser(token) {
+  const claims = readToken(token);
+  const role = String(claims.role ?? '').toLowerCase();
+
+  if (
+    !claims.sub ||
+    !Number.isFinite(claims.exp) ||
+    claims.exp * 1000 <= Date.now() ||
+    !['manager', 'employee'].includes(role)
+  ) {
+    sessionStorage.removeItem(tokenKey);
+    return null;
+  }
+
+  // This authenticated request lets the backend validate the token.
+  const response = await fetch(`${API_URL}/projects`, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+    cache: 'no-store',
   });
-  if (response.status === 401 && method === 'GET') return null;
-  if (response.status === 401 && method === 'POST') throw new Error('Email or password is incorrect.');
-  if (!response.ok) throw new Error('Workspace is unavailable. Please try again.');
-  return response.status === 204 ? null : response.json();
+
+  if (response.status === 401) {
+    sessionStorage.removeItem(tokenKey);
+    return null;
+  }
+
+  if (!response.ok) {
+    throw new Error(
+      `Could not load projects (HTTP ${response.status}).`
+    );
+    return response.json();
+  }
+
+  const backendProjects = await response.json();
+
+  if (!Array.isArray(backendProjects)) {
+    throw new Error('The backend returned an unexpected project list.');
+  }
+const employees = await fetchBackendEmployees(token);
+
+const currentEmployee = employees.find(employee =>
+  employee.email?.trim().toLowerCase() ===
+  claims.sub.trim().toLowerCase()
+);
+
+if (!currentEmployee) {
+  throw new Error('Could not find your employee profile.');
+}
+
+const allocationEmployees = role === 'manager'
+  ? employees
+  : [currentEmployee];
+const allocationLists = await Promise.all(
+  allocationEmployees.map(employee =>
+    fetchBackendAllocations(employee.id, token)
+  )
+);
+
+const allocations = allocationLists.flat();
+
+const loadedProjects = backendProjects.map(project => {
+  const projectAllocations = allocations
+    .filter(allocation => allocation.projectId === project.id)
+    .map(allocation => ({
+      ...allocation,
+      employee: employees.find(
+        employee => employee.id === allocation.employeeId
+      )?.name ?? `Employee ${allocation.employeeId}`,
+      percent: allocation.allocationPercentage,
+    }));
+
+  return {
+    id: project.id,
+    name: project.projectName,
+    description: project.description ?? '',
+    allocations: projectAllocations,
+    assignedEmployees: [...new Set(
+      projectAllocations.map(allocation => allocation.employee)
+    )].join(', '),
+  };
+
+});
+    const employeeProjects = loadedProjects
+  .filter(project => project.allocations.length > 0)
+  .map(project => ({
+    ...project,
+    allocationPercent: project.allocations[0].percent,
+  }));
+  return {
+    email: claims.sub,
+    id: currentEmployee.id,
+name: currentEmployee.name,
+    position: currentEmployee.position,
+skills: currentEmployee.skills ?? [],
+training: currentEmployee.training ?? [],
+    role,
+    profileStatus: 'Not loaded',
+    employees,
+employeeCount: employees.length,
+    available: [],
+    unavailable: [],
+
+   projects: role === 'manager'
+  ? loadedProjects
+  : employeeProjects,
+  };
+  
+}
+
+async function request(method, body) {
+  if (method === 'DELETE') {
+    // The backend uses stateless JWTs: sign out locally.
+    sessionStorage.removeItem(tokenKey);
+    sessionStorage.removeItem(storageKey);
+    sessionStorage.removeItem(employeeSessionKey);
+    return null;
+  }
+
+  if (method === 'GET') {
+    const token = sessionStorage.getItem(tokenKey);
+    return token ? loadBackendUser(token) : null;
+  }
+
+  const response = await fetch(`${API_URL}/auth/login`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      username: body.email.trim(),
+      password: body.password,
+    }),
+  });
+
+  if (response.status === 401 || response.status === 403) {
+    throw new Error('Email or password is incorrect.');
+  }
+
+  if (!response.ok) {
+    throw new Error(
+      `Login failed (HTTP ${response.status}).`
+    );
+  }
+
+  // The backend returns the token as plain text.
+  const token = (await response.text()).trim();
+  const user = await loadBackendUser(token);
+
+  if (!user) {
+    throw new Error('Your session is invalid. Please sign in again.');
+  }
+
+  sessionStorage.setItem(tokenKey, token);
+  return user;
 }
 export function getCreatedDemoEmployees() {
   return [...createdEmployeeAccounts.values()].map(({ user }) => user);
@@ -342,4 +514,185 @@ export function resetPassword(email, code, newPassword) {
 
   passwordOverrides.set(normalizedEmail, newPassword);
   passwordResetRequests.delete(normalizedEmail);
+}
+export async function requestBackendProfile(path, method = 'GET', body) {
+  const token = sessionStorage.getItem(tokenKey);
+
+  const response = await fetch(`${API_URL}${path}`, {
+    method,
+    headers: {
+      Authorization: `Bearer ${token}`,
+      ...(body !== undefined && {
+        'Content-Type': 'application/json',
+      }),
+    },
+    ...(body !== undefined && {
+      body: JSON.stringify(body),
+    }),
+  });
+
+  if (!response.ok) {
+    throw new Error(
+      `Could not ${method === 'GET' ? 'load' : 'save'} profile changes ` +
+      `(HTTP ${response.status}).`
+    );
+  }
+
+  if (method === 'GET') {
+    return response.json();
+  }
+}
+export async function deleteBackendEmployee(id) {
+  const token = sessionStorage.getItem(tokenKey);
+
+  if (!token) {
+    throw new Error('Please sign in again.');
+  }
+
+  const response = await fetch(`${API_URL}/employees/${id}`, {
+    method: 'DELETE',
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  if (!response.ok) {
+    throw new Error(
+      `Could not delete employee (HTTP ${response.status}).`
+    );
+  }
+}
+async function backendRequest(path, method = 'GET', body) {
+  const token = sessionStorage.getItem(tokenKey);
+
+  if (!token) {
+    throw new Error('Please sign in again.');
+  }
+
+  return sendBackendRequest(path, method, body, token);
+}
+
+async function sendBackendRequest(path, method, body, token) {
+  const response = await fetch(`${API_URL}${path}`, {
+    method,
+    cache: 'no-store',
+    headers: {
+      Authorization: `Bearer ${token}`,
+      ...(body !== undefined && {
+        'Content-Type': 'application/json',
+      }),
+    },
+    ...(body !== undefined && {
+      body: JSON.stringify(body),
+    }),
+  });
+
+  if (response.status === 409 &&
+      (path === '/allocations' || path.includes('/employees/'))) {
+    throw new Error(
+      'This assignment would exceed 100% allocation during the selected dates. ' +
+      'Reduce the percentage or choose different dates.'
+    );
+  }
+
+  if (!response.ok) {
+    throw new Error(
+      `Could not complete the request (HTTP ${response.status}).`
+    );
+  }
+
+  const text = await response.text();
+  return text.trim() ? JSON.parse(text) : null;
+}
+
+export async function fetchBackendEmployees(
+  token = sessionStorage.getItem(tokenKey)
+) {
+  const employees = await sendBackendRequest(
+    '/employees', 'GET', undefined, token
+  );
+
+  if (!Array.isArray(employees)) {
+    throw new Error('The backend returned an unexpected employee list.');
+  }
+
+  return employees.map(entry => ({
+    ...entry.employee,
+    skills: entry.skills ?? [],
+    training: entry.training ?? [],
+  }));
+}
+
+export async function fetchBackendAllocations(
+  employeeId,
+  token = sessionStorage.getItem(tokenKey)
+) {
+  const allocations = await sendBackendRequest(
+    `/projects/employees/${employeeId}`,
+    'GET',
+    undefined,
+    token
+  );
+
+  if (!Array.isArray(allocations)) {
+    throw new Error('The backend returned an unexpected allocation list.');
+  }
+
+  return allocations;
+}
+
+export async function createBackendProject(project) {
+  return backendRequest('/projects', 'POST', {
+    projectName: project.name,
+    description: project.description,
+  });
+}
+
+export async function updateBackendProject(id, project) {
+  return backendRequest(`/projects/${id}`, 'PUT', {
+    projectName: project.name,
+    description: project.description,
+  });
+}
+
+export async function deleteBackendProject(id) {
+  return backendRequest(`/projects/${id}`, 'DELETE');
+}
+
+export async function createBackendEmployee(employee, password) {
+  return backendRequest('/auth/addNewEmployee', 'POST', {
+    employee: {
+      name: employee.name,
+      position: employee.position,
+      role: 'EMPLOYEE',
+    },
+    email: employee.email,
+    password,
+  });
+}
+
+export async function createBackendAllocation(allocation) {
+  return backendRequest('/allocations', 'POST', {
+    employeeId: allocation.employeeId,
+    projectId: allocation.projectId,
+    allocationId: 0,
+    startDate: allocation.startDate,
+    endDate: allocation.endDate,
+    allocationPercentage: allocation.allocationPercentage,
+  });
+}
+
+export async function updateBackendAllocation(allocation) {
+  return backendRequest(
+    `/projects/${allocation.projectId}/employees/${allocation.employeeId}`,
+    'PUT',
+    allocation
+  );
+}
+
+export async function deleteBackendAllocation(projectId, employeeId) {
+  return backendRequest(
+    `/projects/${projectId}/employees/${employeeId}`,
+    'DELETE'
+  );
 }

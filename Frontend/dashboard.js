@@ -144,7 +144,7 @@ for (const name of columns) {
     const profileActions = node('div', undefined, 'actions');
 
     profileActions.append(
-      button('Edit my profile', coming('Edit my profile')),
+      button('Edit my profile', () => renderMyProfile(user, nav)),
     );
 
     panel.append(

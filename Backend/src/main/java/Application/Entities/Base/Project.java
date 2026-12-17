@@ -1,5 +1,4 @@
 package Application.Entities.Base;
-
 import lombok.*;
 
 /**

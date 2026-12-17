@@ -68,4 +68,11 @@ public class InMemoryAllocationDAO implements IAllocationDAO
       }
     }
   }
+  @Override
+  public void deleteAllAllocationsForProject(int projectId)
+  {
+    allocations.removeIf(
+            allocation -> allocation.getProjectId() == projectId
+    );
+  }
 }

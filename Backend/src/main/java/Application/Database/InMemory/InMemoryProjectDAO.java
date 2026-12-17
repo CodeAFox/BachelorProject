@@ -13,7 +13,7 @@ import java.util.List;
 public class InMemoryProjectDAO implements IProjectDAO
 {
   private ArrayList<Project> projects = new ArrayList<>();
-
+  private int nextId = 1;
   /**
    * Method for saving a {@link Project} into a list.
    * @param project The {@link Project} that needs to be saved. Cannot be null.
@@ -26,6 +26,7 @@ public class InMemoryProjectDAO implements IProjectDAO
     {
       throw new NullSavedToDatabaseException("Project");
     }
+    project.setId(nextId++);
     projects.add(project);
   }
 
@@ -36,7 +37,7 @@ public class InMemoryProjectDAO implements IProjectDAO
    */
   public Project getProject(int id)
   {
-    return new Project(projects.get(id));
+    return new Project(projects.get(findProjectIndex(id)));
   }
 
   /**
@@ -54,19 +55,36 @@ public class InMemoryProjectDAO implements IProjectDAO
    */
   public void deleteProject(int id)
   {
-    projects.remove(id);
+    projects.remove(findProjectIndex(id));
   }
 
   /**
    * Method for editing a {@link Project}
-   * @param id The index of the {@link Project} to be edited.
+   * @param id The id of the {@link Project} to be edited.
    * @param edited The {@link Project} with the updated information.
    * @return The edited {@link Project}.
    */
   public Project editProject(int id, Project edited)
   {
-    projects.set(id, edited);
+    int index = findProjectIndex(id);
+    edited.setId(id);
+    projects.set(index, edited);
 
-    return projects.get(id);
+    return projects.get(index);
   }
+  private int findProjectIndex(int id)
+  {
+    for (int index = 0; index < projects.size(); index++)
+    {
+      if (projects.get(index).getId() == id)
+      {
+        return index;
+      }
+    }
+
+    throw new IllegalArgumentException(
+            "Project with ID " + id + " was not found."
+    );
+  }
+
 }

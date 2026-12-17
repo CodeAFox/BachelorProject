@@ -37,7 +37,7 @@ public class EmployeeController
    * @return The retrieved {@link Employee}
    */
   @GetMapping("/employees/{id}")
-  public EmployeeSkillAndTraining getEmployee(@PathVariable int id)
+  public EmployeeSkillAndTraining getEmployee(@PathVariable("id") int id)
   {
     return manager.getEmployeeManager().getEmployee(id);
   }
@@ -67,44 +67,44 @@ public class EmployeeController
    * @param id The ID of the {@link Employee} to be deleted
    */
   @DeleteMapping("/employees/{id}")
-  public void deleteEmployee(@PathVariable int id)
+  public void deleteEmployee(@PathVariable("id") int id)
   {
     manager.getEmployeeManager().deleteEmployee(id);
   }
 
   @PutMapping("employees/{id}")
-  public Employee editEmployee(@PathVariable int id, @RequestBody Employee employee)
+  public Employee editEmployee(@PathVariable("id") int id, @RequestBody Employee employee)
   {
     return manager.getEmployeeManager().editEmployee(id, employee);
   }
 
   @PutMapping("employees/{employeeId}/skills/{skillId}")
-  public EmployeeSkillAndTraining editSkillForEmployee(@PathVariable int employeeId, @PathVariable int skillId, @RequestBody
+  public EmployeeSkillAndTraining editSkillForEmployee(@PathVariable("employeeId") int employeeId, @PathVariable("skillId") int skillId, @RequestBody
       Skill skill)
   {
     return manager.getEmployeeManager().editSkillForEmployee(employeeId, skillId, skill);
   }
 
   @DeleteMapping("employees/{employeeId}/skills/{skillId}")
-  public void deleteSkillForEmployee(@PathVariable int employeeId, @PathVariable int skillId)
+  public void deleteSkillForEmployee(@PathVariable("employeeId") int employeeId, @PathVariable("skillId") int skillId)
   {
     manager.getEmployeeManager().deleteSkillForEmployee(employeeId, skillId);
   }
 
   @DeleteMapping("employees/{employeeId}/training/{trainingId}")
-  public void deleteTrainingForEmployee(@PathVariable int employeeId, @PathVariable int trainingId)
+  public void deleteTrainingForEmployee(@PathVariable("employeeId") int employeeId, @PathVariable("trainingId") int trainingId)
   {
     manager.getEmployeeManager().deleteTrainingForEmployee(employeeId, trainingId);
   }
 
   @PostMapping("employee/{employeeId}/skills")
-  public void addSkillToEmployee(@PathVariable int employeeId, @RequestBody Skill skill)
+  public void addSkillToEmployee(@PathVariable("employeeId") int employeeId, @RequestBody Skill skill)
   {
     manager.getEmployeeManager().addSkillForEmployee(employeeId, skill);
   }
 
   @PostMapping("employee/{employeeId}/training")
-  public void addTrainingToEmployee(@PathVariable int employeeId, @RequestBody
+  public void addTrainingToEmployee(@PathVariable("employeeId") int employeeId, @RequestBody
       Training training)
   {
     manager.getEmployeeManager().addTrainingForEmployee(employeeId, training);

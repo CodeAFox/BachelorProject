@@ -62,6 +62,10 @@ public class ProjectManager implements IProjectManager
    */
   public void deleteProject(int id)
   {
+    // Confirm the project exists before removing its allocations.
+    dbs.getProjectDAO().getProject(id);
+
+    dbs.getAllocationDAO().deleteAllAllocationsForProject(id);
     dbs.getProjectDAO().deleteProject(id);
   }
 
